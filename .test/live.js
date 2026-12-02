@@ -17,9 +17,9 @@ setTimeout(()=>{
   console.log('возраст после:',ago1.slice(0,4).join(' | '));
   console.log('карточек     :',document.querySelectorAll('#orderList .ord').length);
   console.log('ошибок       :',errs.length?errs.join('|'):'0');
-  const fmtOk=/онлайн · \d{2}:\d{2}/.test(after);
+  const fmtOk=/демо · обновлено \d{2}:\d{2}/.test(after);
   const ok = fmtOk && errs.length===0 && ago0.join()!==ago1.join() && document.querySelectorAll('#orderList .ord').length===8;
   console.log('формат индикатора:',fmtOk?'✓':'✗','| возраст изменился:',ago0.join()!==ago1.join()?'✓':'✗');
-  console.log(ok?'✓ ЖИВАЯ ЛЕНТА РАБОТАЕТ (тик 25 с)':'✗ ЖИВАЯ ЛЕНТА НЕ ОБНОВИЛАСЬ');
+  console.log(ok?'✓ ДЕМО-ЛЕНТА РАБОТАЕТ (тик 25 с)':'✗ ДЕМО-ЛЕНТА НЕ ОБНОВИЛАСЬ');
   process.exit(ok?0:1);
 },27000);
