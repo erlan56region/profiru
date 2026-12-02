@@ -344,11 +344,15 @@ const ok = (name, cond, extra = '') => {
   ok('заставка помечена aria-hidden', $('#splash').getAttribute('aria-hidden') === 'true');
   ok('страница осталась рабочей после заставки', $$('#orderList .ord').length > 0);
 
-  // повторный показ по кнопке (из подвала)
-  const trg = $('[data-splash]');
-  ok('есть кнопка повторного показа', !!trg && /заставку/i.test(trg.textContent), trg && trg.textContent.trim());
+  // повторный показ собран вместе с документами в едином правовом центре
+  const hub = $('.footer-hub-btn');
+  ok('в подвале одна общая вкладка правового центра', !!hub && /Правовой центр и настройки/.test(hub.textContent));
+  click(hub); await sleep(60);
+  ok('единая вкладка открывает правовой центр', $('#ovlLegal').classList.contains('on'));
+  const trg = $('#ovlLegal [data-splash]');
+  ok('кнопка заставки находится внутри общей вкладки', !!trg && /заставку/i.test(trg.textContent), trg && trg.textContent.trim());
   click(trg); await sleep(60);
-  ok('по кнопке заставка показывается снова', !$('#splash').classList.contains('gone') &&
+  ok('из общей вкладки заставка показывается снова', !$('#splash').classList.contains('gone') &&
      !$('#splash').classList.contains('out'));
   ok('скролл снова заблокирован', document.body.classList.contains('splash-on'));
   ok('статус загрузки сброшен на первый', /Готовим демо/.test($('#spTxt').textContent), $('#spTxt').textContent);
@@ -624,10 +628,14 @@ console.log('\n20. VER 1.3: МОБИЛЬНАЯ ВЕРСИЯ, ПРАВО, ЛОК�
   ok('в документах отмечены незаполненные реквизиты', /\[ИНН\]/.test($('#ovlPolicy').textContent));
   ok('в политике есть пункт про локализацию', /Локализация/.test($('#ovlPolicy').textContent));
   ok('в политике есть пункт про cookie', /Cookie/.test($('#ovlPolicy').textContent));
-  ok('ссылки на документы в подвале', $$('footer [data-doc]').length >= 4,
-     String($$('footer [data-doc]').length));
-  click($$('footer [data-doc="policy"]')[0]); await sleep(60);
-  ok('политика открывается по ссылке из подвала', $('#ovlPolicy').classList.contains('on'));
+  ok('разрозненные ссылки подвала собраны в одну вкладку',
+     $$('.footer-legal > *').length === 1 && $$('footer [data-doc], footer [data-splash]').length === 0,
+     'элементов: '+$$('.footer-legal > *').length);
+  click($('.footer-hub-btn')); await sleep(60);
+  ok('в общей вкладке собраны заставка и документы',
+     !!$('#ovlLegal [data-splash]') && $$('#ovlLegal [data-doc]').length === 4);
+  click($('#ovlLegal [data-doc="policy"]')); await sleep(60);
+  ok('политика открывается из общей вкладки', $('#ovlPolicy').classList.contains('on'));
   click($('#ovlPolicy [data-close]')); await sleep(60);
 
   // --- чекбокс согласия не предзаполнен (152-ФЗ ст. 9)
