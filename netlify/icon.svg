@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="ЗаказПро">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="0%" r="115%">
+      <stop offset="0" stop-color="#ff3340"/>
+      <stop offset="0.5" stop-color="#d6001c"/>
+      <stop offset="1" stop-color="#9c0013"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <circle cx="74" cy="68" r="128" fill="#ffffff" opacity="0.08"/>
+  <rect x="68" y="68" width="376" height="376" rx="104" fill="#ffffff"/>
+  <text x="256" y="328" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="184" font-weight="800" letter-spacing="-13" fill="#d6001c">зп</text>
+</svg>

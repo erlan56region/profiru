@@ -2,11 +2,18 @@
 <html lang="ru" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#d6001c">
+<meta name="color-scheme" content="light dark">
 <meta name="description" content="ЗаказПро — биржа заказов и мастеров для телефона и компьютера. Лента заказов, каталог исполнителей и гайд «Лиды без бюджета»: как с помощью ИИ находить клиентов бесплатно.">
+<meta name="format-detection" content="telephone=no">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ЗаказПро">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
 <title>ЗаказПро — заказы и мастера · Гайд «Лиды без бюджета»</title>
 <style>
 /* =========================================================================
@@ -47,7 +54,7 @@
   --e-base:cubic-bezier(.4,.24,0,1);
   --e-leo:cubic-bezier(.35,.1,.1,1);
   --t1d:100ms; --t2d:200ms; --t3d:300ms; --t4d:400ms;
-  --nav-h:0px;
+  --nav-h:0px; --stick-h:0px; --cookie-h:0px; --app-height:100vh;
   --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
   --sans:"hh sans","Helvetica Neue",Helvetica,Arial,system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;
 }
@@ -449,8 +456,8 @@ select.inp{cursor:pointer}
 a.stk-i:hover{transform:translateX(4px);box-shadow:var(--sh1);color:var(--t1)}
 .stk-n{width:28px;height:28px;border-radius:9px;background:var(--red);color:#fff;font-weight:700;
   display:grid;place-items:center;font-size:13px;flex:none}
-.stk-t{font-weight:600;font-size:15px;color:var(--t1)}
-.stk-p{font-size:13.4px;color:var(--t2)}
+.stk-t{display:block;font-weight:600;font-size:15px;color:var(--t1)}
+.stk-p{display:block;font-size:13.4px;color:var(--t2)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
 .two>div{padding:17px;border-radius:var(--r);background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line)}
 .two h5{margin:0 0 9px;font-size:13.5px;font-weight:700;letter-spacing:.02em}
@@ -510,6 +517,7 @@ a.stk-i:hover{transform:translateX(4px);box-shadow:var(--sh1);color:var(--t1)}
 .mrow-n{font-weight:600;font-size:14.5px}
 .mrow-t{font-size:13.8px;color:var(--t2)}
 .frm{display:grid;gap:15px}
+.frm-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .frm .fg{margin:0}
 .hint{font-size:12.6px;color:var(--t2);margin-top:7px}
 .err{font-size:12.8px;color:var(--neg);font-weight:600;margin-top:7px;display:none}
@@ -763,7 +771,6 @@ th .vi{width:15px;height:15px;vertical-align:-3px}
   .objections{grid-template-columns:1fr}
 }
 @media (max-width:880px){
-  :root{--nav-h:124px}
   .qf-row{grid-template-columns:1fr 1fr}
   .qf-main input{font-size:16px;padding:13px 14px}
   .qform{padding:13px;border-radius:16px}
@@ -772,7 +779,6 @@ th .vi{width:15px;height:15px;vertical-align:-3px}
   .band-in{padding:38px 20px 34px}
   .band-nums{gap:22px}
   .rate-big{width:100%;justify-content:center}
-  .stick{display:block}
   .band{margin-top:38px}
   .cta{margin-top:38px;padding:44px 0}
 }
@@ -802,7 +808,6 @@ th .vi{width:15px;height:15px;vertical-align:-3px}
 @media (max-width:880px){
   .nav,.city{display:none}
   .burger{display:grid}
-  :root{--nav-h:68px}
   .bnav{display:block}
   .sec{padding:42px 0}
   .hero-in{padding:32px 0 28px}
@@ -827,7 +832,7 @@ th .vi{width:15px;height:15px;vertical-align:-3px}
   .kv{grid-template-columns:1fr;gap:2px 0;margin:13px 0}
   .kv dt{margin-top:10px}
   .hdr-in{height:60px;gap:10px}
-  .logo span{display:none}
+  .hdr .logo>span:last-child{display:none}
   .fgrid{grid-template-columns:1fr;gap:20px}
   .sorts{width:100%;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
   .sorts::-webkit-scrollbar{display:none}
@@ -859,8 +864,8 @@ th .vi{width:15px;height:15px;vertical-align:-3px}
   --sal:env(safe-area-inset-left,0px);
 }
 html{scroll-padding-top:calc(76px + var(--sat))}
-body{padding-bottom:calc(var(--nav-h) + var(--sab))}
-@media (min-width:881px){body{padding-bottom:var(--nav-h)}}
+body{--fixed-bottom:calc(var(--nav-h) + var(--stick-h) + var(--cookie-h));
+  padding-bottom:var(--fixed-bottom)}
 /* Шапка: красный фон уходит под челку, а логотип и кнопки — ниже неё */
 .hdr{padding-top:var(--sat)}
 /* Боковые отступы в горизонтальной ориентации */
@@ -871,8 +876,8 @@ body{padding-bottom:calc(var(--nav-h) + var(--sab))}
 .ovl{padding:max(20px,var(--sat)) max(20px,var(--sar)) max(20px,var(--sab)) max(20px,var(--sal))}
 .mdl{max-height:calc(88vh - var(--sat));max-height:calc(88dvh - var(--sat))}
 /* Тост, липкая кнопка и нижняя навигация над домашним индикатором */
-#toast{bottom:calc(var(--nav-h) + 22px + var(--sab))}
-.stick{bottom:calc(var(--nav-h) + var(--sab));padding-bottom:10px}
+#toast{bottom:calc(var(--fixed-bottom) + 14px)}
+.stick{bottom:var(--nav-h);padding-bottom:10px}
 .bnav{padding-left:max(6px,var(--sal));padding-right:max(6px,var(--sar))}
 /* Заставка */
 .sp-in{padding:var(--sat) max(24px,var(--sar)) var(--sab) max(24px,var(--sal))}
@@ -885,7 +890,7 @@ body{padding-bottom:calc(var(--nav-h) + var(--sab))}
 @media (max-width:430px){
   .wrap{padding-left:max(15px,var(--sal));padding-right:max(15px,var(--sar))}
 }
-/* ---------- 34. ВЕРСИЯ, СОГЛАСИЯ, АККАУНТ (ver 1.1) ---------- */
+/* ---------- 34. ВЕРСИЯ, СОГЛАСИЯ, АККАУНТ ---------- */
 /* Баннер согласия — внизу, над нижней навигацией */
 .cbar{position:fixed;left:0;right:0;bottom:0;z-index:80;display:none;background:var(--surface);
   border-top:1px solid var(--line);box-shadow:var(--sh3)}
@@ -926,10 +931,10 @@ body{padding-bottom:calc(var(--nav-h) + var(--sab))}
 .agree a,.cbar-t a,.pd a{color:var(--accent);text-decoration:underline}
 .agree.bad{color:var(--red)}
 /* Аккаунт: телефон и SMS-код */
-.code{display:flex;gap:8px;justify-content:center;margin:8px 0 2px}
-.code input{width:48px;height:56px;text-align:center;font-size:23px;font-weight:700;
+.sms-code{display:flex;gap:8px;justify-content:center;margin:8px 0 2px}
+.sms-code input{width:48px;height:56px;text-align:center;font-size:23px;font-weight:700;
   border-radius:var(--r-sm);border:1.5px solid var(--line);background:var(--surface);color:var(--t1)}
-.code input:focus{border-color:var(--accent);outline:none}
+.sms-code input:focus{border-color:var(--accent);outline:none}
 .sms-hint{font-size:13.2px;color:var(--t2);text-align:center;margin:10px 0 4px;line-height:1.5}
 .sms-demo{border-radius:var(--r-sm);background:var(--red-soft);border:1px dashed #d6001c66;
   padding:11px 12px;text-align:center;margin:12px 0;color:var(--red-deep);font-size:13px;line-height:1.5}
@@ -942,18 +947,133 @@ body{padding-bottom:calc(var(--nav-h) + var(--sab))}
 .fbot .v{color:#ffffffa6;font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){.cbar.on{animation:none}}
 
+/* ---------- 35. ТЕЛЕФОНЫ iOS / ANDROID (ver 1.2) ---------- */
+@supports (height:100dvh){:root{--app-height:100dvh}}
+html{min-width:320px;background:var(--bg);-webkit-tap-highlight-color:transparent}
+body{min-width:320px;min-height:100%;overflow-x:hidden;overflow-x:clip;overflow-wrap:break-word}
+.splash{height:var(--app-height)}
+.auth-phone-label{display:block;margin-bottom:8px;font-weight:600}
+[data-theme="light"]{color-scheme:light}
+[data-theme="dark"]{color-scheme:dark}
+button,a,input,select,textarea,label[for],[role="button"]{touch-action:manipulation}
+input,select,textarea{max-width:100%}
+button,.btn,.iconbtn,.chip,.bn,.srt,.pg,.copy,.cat,.mst{-webkit-tap-highlight-color:transparent}
+
+/* Модалка занимает именно видимую часть экрана, в том числе при клавиатуре. */
+.ovl{top:0;right:0;bottom:auto;left:0;height:var(--app-height);overscroll-behavior:contain}
+.mdl{display:flex;flex-direction:column;overflow:hidden;max-height:min(88vh,calc(var(--app-height) - 40px - var(--sat)))}
+.mdl-h,.mdl-f{position:relative;top:auto;bottom:auto;flex:none}
+.mdl-b{min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+body.modal-open{position:fixed;left:0;right:0;top:var(--lock-top,0);width:100%;overflow:hidden;overscroll-behavior:none}
+
+/* Все фиксированные элементы складываются, а не перекрывают друг друга. */
+.cbar{bottom:var(--nav-h);max-height:min(70vh,calc(var(--app-height) - var(--nav-h) - var(--sat)));
+  overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+body.cookie-visible .stick{display:none!important}
+.stick.is-visible{display:none}
+
+/* Валидная интерактивность карточки: заголовок и CTA — отдельные кнопки. */
+.ord-t{display:block;width:100%;padding:0;text-align:left;background:none}
+.ord,.ord-l,.ord-r,.hero-top>*,.demo>*,.calc>*,.fgrid>*{min-width:0}
+
+@media (max-width:880px){
+  :root{--nav-h:calc(68px + var(--sab))}
+  html{scroll-padding-bottom:calc(84px + var(--sab))}
+  body.keyboard-open{--nav-h:0px;--stick-h:0px}
+  body.keyboard-open .bnav,body.keyboard-open .stick{display:none!important}
+
+  .bnav{height:var(--nav-h);padding-top:7px;padding-bottom:calc(7px + var(--sab))}
+  .bnav-in,.bn{min-height:54px}
+  .bn{justify-content:center}
+  .stick.is-visible{display:block}
+
+  /* 16px не даёт Safari самопроизвольно увеличивать страницу при фокусе. */
+  .inp,select.inp,textarea.inp,.qf-f select,#aPhone{font-size:16px}
+  textarea.inp{line-height:1.55}
+
+  /* Минимальная активная зона Apple/Android — 44 × 44 CSS px. */
+  .iconbtn{width:44px;height:44px;min-width:44px}
+  .btn-sm,.chip,.srt,.gt button,.copy,.pg{min-height:44px}
+  .radio label,.switch{min-height:44px}
+  .rng{height:24px;background:linear-gradient(transparent 10px,var(--surface-3) 10px 14px,transparent 14px)}
+  .rng::-webkit-slider-thumb{width:24px;height:24px}
+  .rng::-moz-range-thumb{width:24px;height:24px}
+
+  .mdl{max-height:calc(var(--app-height) - var(--sat));border-radius:var(--r-lg) var(--r-lg) 0 0}
+  .mdl-f .btn{flex:1 1 140px;white-space:normal}
+  .frm-grid{grid-template-columns:1fr 1fr}
+  .cbar-in{padding-bottom:12px}
+  .cbar-a{align-items:stretch}
+  .cbar-a .btn{min-height:44px}
+  footer .fgrid a{display:flex;align-items:center;min-height:44px;padding:8px 0}
+}
+
+@media (max-width:600px){
+  .hdr-in>.btn-p{display:none}
+  .frm-grid{grid-template-columns:1fr}
+  .btn{white-space:normal;text-align:center}
+  .mdl-f{gap:8px}
+}
+
+@media (max-width:430px){
+  .hero-in{padding-top:26px}
+  .hero h1{font-size:clamp(25px,8vw,27px);line-height:1.18}
+  .hero p.lead{font-size:16px}
+  .qform{padding:11px}
+  .qf-main input{padding-left:12px;padding-right:12px}
+  .mdl-h{padding-left:max(15px,var(--sal));padding-right:max(15px,var(--sar))}
+  .mdl-b,.mdl-f{padding-left:max(15px,var(--sal));padding-right:max(15px,var(--sar))}
+  .ord{padding:16px}
+  .ord-r{gap:8px;flex-wrap:wrap}
+  .ord-act{flex:1 1 120px}
+  .resp{white-space:normal}
+  .rate-big{flex-wrap:wrap;border-radius:var(--r);row-gap:4px}
+  .rb-t{width:100%;text-align:center}
+  .sms-code{gap:6px}
+  .sms-code input{width:clamp(42px,14vw,48px);height:54px}
+  .cbar-t{min-width:0;width:100%}
+  .cbar-a{width:100%}
+  .cbar-a .btn{flex:1 1 132px}
+}
+
+@media (max-width:360px){
+  .wrap{padding-left:max(12px,var(--sal));padding-right:max(12px,var(--sar))}
+  .hdr-in{gap:7px}
+  .logo-m{width:34px;height:34px}
+  .hero-card{padding:16px}
+  .mini{display:grid;grid-template-columns:38px minmax(0,1fr);gap:8px 10px}
+  .mini-b{grid-column:2;margin-left:0}
+  .stats{grid-template-columns:1fr}
+  .stat{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .stat span{text-align:right}
+  .mdl-f .btn{flex-basis:100%}
+}
+
+/* На сенсорном экране hover не должен «залипать» после касания. */
+@media (hover:none), (pointer:coarse){
+  .logo:hover .logo-m,.chip:hover,.mini:hover,.stat:hover,.cat:hover,.cat:hover .cat-i,
+  .ord:hover,.mst:hover,.mst:hover .ava,.step:hover,.step:hover::before,.rev:hover,
+  .tr:hover,.copy:hover,.flow-b:hover,.leadrow:hover,a.stk-i:hover,.cat:hover .cat-a i,
+  .fgrid a:hover{transform:none}
+}
+
+@media (max-height:520px) and (orientation:landscape) and (max-width:880px){
+  .sp-in{transform:scale(.78)}
+  .sp-line{margin-top:16px}
+  .mdl{max-height:calc(var(--app-height) - var(--sat))}
+}
+
 </style>
 </head>
 <body>
-<svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s6.5-5.6 6.5-10.2A6.5 6.5 0 0 0 5.5 10.8C5.5 15.4 12 21 12 21Z"/><circle cx="12" cy="10.6" r="2.4"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.2 14.4A8.4 8.4 0 0 1 9.6 3.8 8.5 8.5 0 1 0 20.2 14.4Z"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.6v2.2M12 19.2v2.2M4.2 12H2M22 12h-2.2M6.3 6.3 4.8 4.8M19.2 19.2l-1.5-1.5M17.7 6.3l1.5-1.5M4.8 19.2l1.5-1.5"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6.4 6.4 17.6 17.6M17.6 6.4 6.4 17.6"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M4.8 12.6 9.4 17.2 19.2 7.4"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4.5 12h13.4"/><path d="M13 6.8 18.4 12 13 17.2"/></symbol><symbol id="i-flame" viewBox="0 0 24 24"><path d="M12.4 3s.6 2.9-1.7 5C7.9 10.5 6 12.4 6 15a6 6 0 0 0 12 0c0-2.2-1.1-3.9-2.5-5.3-.6 1-1.4 1.7-2.3 1.9.7-2.6 0-6.5-1.8-8.6Z"/></symbol><symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3.2 1.9 5.9 5.9 1.9-5.9 1.9L12 20.8l-1.9-7.9-5.9-1.9 5.9-1.9Z"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.4V12l3.2 2"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.8"/><path d="M12 3.2v2.1M12 18.7v2.1M20.8 12h-2.1M5.3 12H3.2M18.2 5.8l-1.5 1.5M7.3 16.7l-1.5 1.5M18.2 18.2l-1.5-1.5M7.3 7.3 5.8 5.8"/></symbol><symbol id="i-print" viewBox="0 0 24 24"><path d="M7.2 9V4h9.6v5"/><rect x="3.4" y="9" width="17.2" height="7.4" rx="2"/><path d="M7 13.8h10v6.2H7z"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M4.6 5.6A2 2 0 0 1 6.6 3.6h12.8v16.8H6.6a2 2 0 0 1-2-2Z"/><path d="M4.6 16.8h14.8"/><path d="M8.6 3.6v13.2"/></symbol><symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9.2 17.2a5.9 5.9 0 1 1 5.6 0v2H9.2Z"/><path d="M9.8 21.4h4.4"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M20.4 12.2c0 3.9-3.8 7-8.4 7a9.7 9.7 0 0 1-2.6-.35L4.4 20.6l1.2-3.5a6.7 6.7 0 0 1-2-4.9c0-3.9 3.8-7 8.4-7s8.4 3.1 8.4 7Z"/></symbol><symbol id="i-cart" viewBox="0 0 24 24"><circle cx="9.4" cy="19" r="1.5"/><circle cx="17.4" cy="19" r="1.5"/><path d="M3.4 4.4h2.2l2.2 10.2h10.2l1.8-7.4H6.4"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M3.5 12h17"/><path d="M12 3.4c2.4 2.4 3.6 5.3 3.6 8.6s-1.2 6.2-3.6 8.6c-2.4-2.4-3.6-5.3-3.6-8.6S9.6 5.8 12 3.4Z"/></symbol><symbol id="i-brain" viewBox="0 0 24 24"><path d="M12 5.4a3 3 0 0 0-5.8.9A2.8 2.8 0 0 0 4.4 11a2.9 2.9 0 0 0 1.3 4.6A2.9 2.9 0 0 0 10 19.5a2.4 2.4 0 0 0 2-1.3Z"/><path d="M12 5.4a3 3 0 0 1 5.8.9A2.8 2.8 0 0 1 19.6 11a2.9 2.9 0 0 1-1.3 4.6 2.9 2.9 0 0 1-4.3 3.9 2.4 2.4 0 0 1-2-1.3Z"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M2.8 20.4h18.4"/><path d="M6.4 20.4V11M11.4 20.4V5.6M16.4 20.4v-6.2"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 15.6v-5.2a6 6 0 0 0-12 0v5.2L4.4 18h15.2Z"/><path d="M9.8 20.6a2.4 2.4 0 0 0 4.4 0"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5.4" width="18" height="13.2" rx="2.2"/><path d="m3.8 7 8.2 6 8.2-6"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.2 19.4 6v5.6c0 4.4-3 7.6-7.4 9.2-4.4-1.6-7.4-4.8-7.4-9.2V6Z"/><path d="m9 12.2 2.2 2.2 4.2-4.4"/></symbol><symbol id="i-card" viewBox="0 0 24 24"><rect x="2.8" y="5.4" width="18.4" height="13.2" rx="2.2"/><path d="M2.8 9.8h18.4M6.4 14.6h3.6"/></symbol><symbol id="i-refund" viewBox="0 0 24 24"><path d="M8.4 5.6 4 9.4l4.4 3.8"/><path d="M4 9.4h9.6a5.6 5.6 0 0 1 0 11.2H8.4"/></symbol><symbol id="i-note" viewBox="0 0 24 24"><path d="M6 3.4h8.2L19 8.2v12.4H6Z"/><path d="M14 3.4v5h5M9 12.6h6M9 16.2h4.4"/></symbol><symbol id="i-inbox" viewBox="0 0 24 24"><path d="m3.4 13.4 2.6-8.2h12l2.6 8.2v5.4H3.4Z"/><path d="M3.4 13.4h4.2l1.2 2.4h6.4l1.2-2.4h4.2"/></symbol><symbol id="i-handshake" viewBox="0 0 24 24"><path d="M8.6 12.4 6.2 14.8a1.7 1.7 0 0 0 2.4 2.4l1-1"/><path d="m13 16.2 2 2a1.7 1.7 0 0 0 2.4-2.4L11.8 10a2 2 0 0 0-2.8 0l-1.6 1.6"/><path d="M2.6 9.6 6.4 6.2l3 1.4M21.4 9.6 17.6 6.2l-3.4 1.6"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.6 9.7l5.8-.8Z" fill="currentColor"/></symbol><symbol id="i-star-o" viewBox="0 0 24 24"><path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.6 9.7l5.8-.8Z"/></symbol><symbol id="i-clip" viewBox="0 0 24 24"><rect x="5" y="4.6" width="14" height="15.8" rx="2.2"/><path d="M9 4.6V3.4h6v1.2M8.8 10.4h6.4M8.8 14.2h4.6"/></symbol><symbol id="i-money" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M14.4 9.2c-.6-.8-1.5-1.2-2.6-1.2-1.5 0-2.5.8-2.5 2s1 1.7 2.6 2 2.8.9 2.8 2.2-1.1 2-2.7 2c-1.2 0-2.2-.4-2.8-1.2M12 6.8v10.4"/></symbol><symbol id="i-hardhat" viewBox="0 0 24 24"><path d="M4.6 15.4a7.4 7.4 0 0 1 14.8 0"/><path d="M3 15.4h18v2H3z"/><path d="M10 8.4V5.6h4v2.8"/></symbol><symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="m15.2 8.8-1.8 4.6-4.6 1.8 1.8-4.6Z"/></symbol><symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4.2 21 19.4H3Z"/><path d="M12 9.6v4.2M12 16.6h.01"/></symbol><symbol id="i-xcirc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="m9.2 9.2 5.6 5.6M14.8 9.2l-5.6 5.6"/></symbol><symbol id="i-okcirc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="m8.2 12.4 2.6 2.6 5-5.6"/></symbol><symbol id="i-fresh" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4" stroke-dasharray="3.2 2.6"/><path d="M12 8.4v3.8l2.6 1.6"/></symbol><symbol id="i-laptop" viewBox="0 0 24 24"><rect x="3.4" y="5.4" width="17.2" height="11" rx="2"/><path d="M1.8 19.6h20.4"/></symbol><symbol id="i-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5.6" fill="currentColor"/></symbol><symbol id="i-case" viewBox="0 0 24 24"><rect x="3" y="7.4" width="18" height="12.2" rx="2.4"/><path d="M9 7.4V5.6A1.6 1.6 0 0 1 10.6 4h2.8A1.6 1.6 0 0 1 15 5.6v1.8M3 12.6h18"/></symbol><symbol id="i-tool" viewBox="0 0 24 24"><path d="M3.8 20.2 11 13"/><path d="m8.6 5.4 3.6 3.6-2 2-3.6-3.6Z"/><path d="m13.4 7.8 5.2-5.2 2.8 2.8-5.2 5.2Z"/></symbol><symbol id="i-spray" viewBox="0 0 24 24"><rect x="8" y="8.4" width="9" height="12.2" rx="2"/><path d="M10.4 8.4V5.2h3.2v3.2M15.4 6.2h2.2M20.4 4v.01M20.4 8.2v.01M22 6.1v.01"/></symbol><symbol id="i-box" viewBox="0 0 24 24"><path d="M20.4 7.8 12 3.6 3.6 7.8v8.4L12 20.4l8.4-4.2Z"/><path d="m3.6 7.8 8.4 4.2 8.4-4.2M12 12v8.4"/></symbol><symbol id="i-scissors" viewBox="0 0 24 24"><circle cx="6.4" cy="17.6" r="2.4"/><circle cx="6.4" cy="6.4" r="2.4"/><path d="M8.2 8.2 19.6 19.6M8.2 15.8 19.6 4.4"/></symbol><symbol id="i-scales" viewBox="0 0 24 24"><path d="M12 3.6v16.6M7.6 20.2h8.8M3.4 7.8h17.2"/><path d="m3.4 7.8-2 5h4ZM20.6 7.8l-2 5h4Z"/></symbol><symbol id="i-truck" viewBox="0 0 24 24"><path d="M2.6 6.4h10.8v10H2.6z"/><path d="M13.4 10h3.8l3.2 3.2v3.2h-7z"/><circle cx="7" cy="18.4" r="1.8"/><circle cx="17" cy="18.4" r="1.8"/></symbol><symbol id="i-cap" viewBox="0 0 24 24"><path d="M12 4.4 21.6 9 12 13.6 2.4 9Z"/><path d="M6.6 11.2v4.4c0 1.6 2.4 2.8 5.4 2.8s5.4-1.2 5.4-2.8v-4.4"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M3.4 8.4h3.2l1.6-2.4h7.6l1.6 2.4h3.2v11H3.4Z"/><circle cx="12" cy="13.6" r="3.4"/></symbol><symbol id="i-wrench" viewBox="0 0 24 24"><path d="M20.2 5.6a4.5 4.5 0 0 1-5.9 5.7l-7.5 7.5a2.2 2.2 0 1 1-3.1-3.1l7.5-7.5a4.5 4.5 0 0 1 5.7-5.9l-2.7 2.7 1.9 1.9Z"/><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.4" r="3.6"/><path d="M4.8 20.2a7.2 7.2 0 0 1 14.4 0"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><rect x="6.4" y="2.8" width="11.2" height="18.4" rx="2.6"/><path d="M10.6 18.2h2.8"/></symbol></symbol></svg>
+<svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s6.5-5.6 6.5-10.2A6.5 6.5 0 0 0 5.5 10.8C5.5 15.4 12 21 12 21Z"/><circle cx="12" cy="10.6" r="2.4"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.2 14.4A8.4 8.4 0 0 1 9.6 3.8 8.5 8.5 0 1 0 20.2 14.4Z"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.6v2.2M12 19.2v2.2M4.2 12H2M22 12h-2.2M6.3 6.3 4.8 4.8M19.2 19.2l-1.5-1.5M17.7 6.3l1.5-1.5M4.8 19.2l1.5-1.5"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6.4 6.4 17.6 17.6M17.6 6.4 6.4 17.6"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M4.8 12.6 9.4 17.2 19.2 7.4"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4.5 12h13.4"/><path d="M13 6.8 18.4 12 13 17.2"/></symbol><symbol id="i-flame" viewBox="0 0 24 24"><path d="M12.4 3s.6 2.9-1.7 5C7.9 10.5 6 12.4 6 15a6 6 0 0 0 12 0c0-2.2-1.1-3.9-2.5-5.3-.6 1-1.4 1.7-2.3 1.9.7-2.6 0-6.5-1.8-8.6Z"/></symbol><symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3.2 1.9 5.9 5.9 1.9-5.9 1.9L12 20.8l-1.9-7.9-5.9-1.9 5.9-1.9Z"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.4V12l3.2 2"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.8"/><path d="M12 3.2v2.1M12 18.7v2.1M20.8 12h-2.1M5.3 12H3.2M18.2 5.8l-1.5 1.5M7.3 16.7l-1.5 1.5M18.2 18.2l-1.5-1.5M7.3 7.3 5.8 5.8"/></symbol><symbol id="i-print" viewBox="0 0 24 24"><path d="M7.2 9V4h9.6v5"/><rect x="3.4" y="9" width="17.2" height="7.4" rx="2"/><path d="M7 13.8h10v6.2H7z"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M4.6 5.6A2 2 0 0 1 6.6 3.6h12.8v16.8H6.6a2 2 0 0 1-2-2Z"/><path d="M4.6 16.8h14.8"/><path d="M8.6 3.6v13.2"/></symbol><symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9.2 17.2a5.9 5.9 0 1 1 5.6 0v2H9.2Z"/><path d="M9.8 21.4h4.4"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M20.4 12.2c0 3.9-3.8 7-8.4 7a9.7 9.7 0 0 1-2.6-.35L4.4 20.6l1.2-3.5a6.7 6.7 0 0 1-2-4.9c0-3.9 3.8-7 8.4-7s8.4 3.1 8.4 7Z"/></symbol><symbol id="i-cart" viewBox="0 0 24 24"><circle cx="9.4" cy="19" r="1.5"/><circle cx="17.4" cy="19" r="1.5"/><path d="M3.4 4.4h2.2l2.2 10.2h10.2l1.8-7.4H6.4"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M3.5 12h17"/><path d="M12 3.4c2.4 2.4 3.6 5.3 3.6 8.6s-1.2 6.2-3.6 8.6c-2.4-2.4-3.6-5.3-3.6-8.6S9.6 5.8 12 3.4Z"/></symbol><symbol id="i-brain" viewBox="0 0 24 24"><path d="M12 5.4a3 3 0 0 0-5.8.9A2.8 2.8 0 0 0 4.4 11a2.9 2.9 0 0 0 1.3 4.6A2.9 2.9 0 0 0 10 19.5a2.4 2.4 0 0 0 2-1.3Z"/><path d="M12 5.4a3 3 0 0 1 5.8.9A2.8 2.8 0 0 1 19.6 11a2.9 2.9 0 0 1-1.3 4.6 2.9 2.9 0 0 1-4.3 3.9 2.4 2.4 0 0 1-2-1.3Z"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M2.8 20.4h18.4"/><path d="M6.4 20.4V11M11.4 20.4V5.6M16.4 20.4v-6.2"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 15.6v-5.2a6 6 0 0 0-12 0v5.2L4.4 18h15.2Z"/><path d="M9.8 20.6a2.4 2.4 0 0 0 4.4 0"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5.4" width="18" height="13.2" rx="2.2"/><path d="m3.8 7 8.2 6 8.2-6"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.2 19.4 6v5.6c0 4.4-3 7.6-7.4 9.2-4.4-1.6-7.4-4.8-7.4-9.2V6Z"/><path d="m9 12.2 2.2 2.2 4.2-4.4"/></symbol><symbol id="i-card" viewBox="0 0 24 24"><rect x="2.8" y="5.4" width="18.4" height="13.2" rx="2.2"/><path d="M2.8 9.8h18.4M6.4 14.6h3.6"/></symbol><symbol id="i-refund" viewBox="0 0 24 24"><path d="M8.4 5.6 4 9.4l4.4 3.8"/><path d="M4 9.4h9.6a5.6 5.6 0 0 1 0 11.2H8.4"/></symbol><symbol id="i-note" viewBox="0 0 24 24"><path d="M6 3.4h8.2L19 8.2v12.4H6Z"/><path d="M14 3.4v5h5M9 12.6h6M9 16.2h4.4"/></symbol><symbol id="i-inbox" viewBox="0 0 24 24"><path d="m3.4 13.4 2.6-8.2h12l2.6 8.2v5.4H3.4Z"/><path d="M3.4 13.4h4.2l1.2 2.4h6.4l1.2-2.4h4.2"/></symbol><symbol id="i-handshake" viewBox="0 0 24 24"><path d="M8.6 12.4 6.2 14.8a1.7 1.7 0 0 0 2.4 2.4l1-1"/><path d="m13 16.2 2 2a1.7 1.7 0 0 0 2.4-2.4L11.8 10a2 2 0 0 0-2.8 0l-1.6 1.6"/><path d="M2.6 9.6 6.4 6.2l3 1.4M21.4 9.6 17.6 6.2l-3.4 1.6"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.6 9.7l5.8-.8Z" fill="currentColor"/></symbol><symbol id="i-star-o" viewBox="0 0 24 24"><path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.6 9.7l5.8-.8Z"/></symbol><symbol id="i-clip" viewBox="0 0 24 24"><rect x="5" y="4.6" width="14" height="15.8" rx="2.2"/><path d="M9 4.6V3.4h6v1.2M8.8 10.4h6.4M8.8 14.2h4.6"/></symbol><symbol id="i-money" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M14.4 9.2c-.6-.8-1.5-1.2-2.6-1.2-1.5 0-2.5.8-2.5 2s1 1.7 2.6 2 2.8.9 2.8 2.2-1.1 2-2.7 2c-1.2 0-2.2-.4-2.8-1.2M12 6.8v10.4"/></symbol><symbol id="i-hardhat" viewBox="0 0 24 24"><path d="M4.6 15.4a7.4 7.4 0 0 1 14.8 0"/><path d="M3 15.4h18v2H3z"/><path d="M10 8.4V5.6h4v2.8"/></symbol><symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="m15.2 8.8-1.8 4.6-4.6 1.8 1.8-4.6Z"/></symbol><symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4.2 21 19.4H3Z"/><path d="M12 9.6v4.2M12 16.6h.01"/></symbol><symbol id="i-xcirc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="m9.2 9.2 5.6 5.6M14.8 9.2l-5.6 5.6"/></symbol><symbol id="i-okcirc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="m8.2 12.4 2.6 2.6 5-5.6"/></symbol><symbol id="i-fresh" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4" stroke-dasharray="3.2 2.6"/><path d="M12 8.4v3.8l2.6 1.6"/></symbol><symbol id="i-laptop" viewBox="0 0 24 24"><rect x="3.4" y="5.4" width="17.2" height="11" rx="2"/><path d="M1.8 19.6h20.4"/></symbol><symbol id="i-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5.6" fill="currentColor"/></symbol><symbol id="i-case" viewBox="0 0 24 24"><rect x="3" y="7.4" width="18" height="12.2" rx="2.4"/><path d="M9 7.4V5.6A1.6 1.6 0 0 1 10.6 4h2.8A1.6 1.6 0 0 1 15 5.6v1.8M3 12.6h18"/></symbol><symbol id="i-tool" viewBox="0 0 24 24"><path d="M3.8 20.2 11 13"/><path d="m8.6 5.4 3.6 3.6-2 2-3.6-3.6Z"/><path d="m13.4 7.8 5.2-5.2 2.8 2.8-5.2 5.2Z"/></symbol><symbol id="i-spray" viewBox="0 0 24 24"><rect x="8" y="8.4" width="9" height="12.2" rx="2"/><path d="M10.4 8.4V5.2h3.2v3.2M15.4 6.2h2.2M20.4 4v.01M20.4 8.2v.01M22 6.1v.01"/></symbol><symbol id="i-box" viewBox="0 0 24 24"><path d="M20.4 7.8 12 3.6 3.6 7.8v8.4L12 20.4l8.4-4.2Z"/><path d="m3.6 7.8 8.4 4.2 8.4-4.2M12 12v8.4"/></symbol><symbol id="i-scissors" viewBox="0 0 24 24"><circle cx="6.4" cy="17.6" r="2.4"/><circle cx="6.4" cy="6.4" r="2.4"/><path d="M8.2 8.2 19.6 19.6M8.2 15.8 19.6 4.4"/></symbol><symbol id="i-scales" viewBox="0 0 24 24"><path d="M12 3.6v16.6M7.6 20.2h8.8M3.4 7.8h17.2"/><path d="m3.4 7.8-2 5h4ZM20.6 7.8l-2 5h4Z"/></symbol><symbol id="i-truck" viewBox="0 0 24 24"><path d="M2.6 6.4h10.8v10H2.6z"/><path d="M13.4 10h3.8l3.2 3.2v3.2h-7z"/><circle cx="7" cy="18.4" r="1.8"/><circle cx="17" cy="18.4" r="1.8"/></symbol><symbol id="i-cap" viewBox="0 0 24 24"><path d="M12 4.4 21.6 9 12 13.6 2.4 9Z"/><path d="M6.6 11.2v4.4c0 1.6 2.4 2.8 5.4 2.8s5.4-1.2 5.4-2.8v-4.4"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M3.4 8.4h3.2l1.6-2.4h7.6l1.6 2.4h3.2v11H3.4Z"/><circle cx="12" cy="13.6" r="3.4"/></symbol><symbol id="i-wrench" viewBox="0 0 24 24"><path d="M20.2 5.6a4.5 4.5 0 0 1-5.9 5.7l-7.5 7.5a2.2 2.2 0 1 1-3.1-3.1l7.5-7.5a4.5 4.5 0 0 1 5.7-5.9l-2.7 2.7 1.9 1.9Z"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.4" r="3.6"/><path d="M4.8 20.2a7.2 7.2 0 0 1 14.4 0"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><rect x="6.4" y="2.8" width="11.2" height="18.4" rx="2.6"/><path d="M10.6 18.2h2.8"/></symbol></svg>
 <!-- ============ ЗАСТАВКА: экран загрузки приложения (5 с) ============ -->
-<div class="splash" id="splash" role="status" aria-live="polite" aria-label="Загрузка приложения"
-     style="position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147483647;background:#d6001c">
+<div class="splash" id="splash" role="status" aria-live="polite" aria-label="Загрузка приложения">
   <div class="sp-glow" aria-hidden="true"></div>
   <div class="sp-grain" aria-hidden="true"></div>
   <div class="sp-in">
     <div class="sp-ring" aria-hidden="true"><span class="sp-mark">зп</span></div>
-    <div class="sp-name" aria-label="заказпро"><span>з</span><span>а</span><span>к</span><span>а</span><span>з</span><span>п</span><span>р</span><span>о</span></div>
+    <div class="sp-name" role="img" aria-label="заказпро"><span>з</span><span>а</span><span>к</span><span>а</span><span>з</span><span>п</span><span>р</span><span>о</span></div>
     <div class="sp-tag">Заказы и специалисты в вашем городе</div>
     <div class="sp-line" aria-hidden="true"><i></i></div>
     <div class="sp-row">
@@ -1039,7 +1159,7 @@ body{padding-bottom:calc(var(--nav-h) + var(--sab))}
 <header class="hdr">
   <div class="wrap hdr-in">
     <a class="logo" href="#top" aria-label="ЗаказПро — на главную"><span class="logo-m">зп</span><span>заказ<span class="grad">про</span></span></a>
-    <nav class="nav" id="nav">
+    <nav class="nav" id="nav" aria-label="Навигация по разделам">
       <a href="#prices">Цены</a>
       <a href="#how">Как это работает</a>
       <a href="#masters">Мастера</a>
@@ -1073,7 +1193,7 @@ body{padding-bottom:calc(var(--nav-h) + var(--sab))}
         <form class="qform" id="qForm" novalidate>
           <div class="qf-main">
             <label class="sr" for="qTitle">Что нужно сделать</label>
-            <input id="qTitle" type="text" maxlength="90" autocomplete="off"
+            <input id="qTitle" type="text" maxlength="90" autocomplete="off" enterkeyhint="send"
                    placeholder="Что нужно сделать? Например: собрать кухонный гарнитур">
             <button class="btn btn-p" type="submit">Получить отклики</button>
           </div>
@@ -1659,20 +1779,23 @@ from bs4 import BeautifulSoup
     <div class="mdl-b">
       <form class="frm" id="newForm" novalidate>
         <div class="fg"><label for="nTitle">Заголовок *</label>
-          <input class="inp" id="nTitle" maxlength="90" placeholder="Напр. Собрать кухонный гарнитур ИКЕА">
+          <input class="inp" id="nTitle" type="text" maxlength="90" autocomplete="off" enterkeyhint="next"
+                 placeholder="Напр. Собрать кухонный гарнитур ИКЕА">
           <div class="err" id="eTitle">Укажите, что нужно сделать (мин. 8 символов)</div></div>
         <div class="fg"><label for="nDesc">Описание *</label>
-          <textarea class="inp" id="nDesc" rows="5" style="font-family:inherit" placeholder="Объём, материалы, сроки, особые условия…"></textarea>
+          <textarea class="inp" id="nDesc" rows="5" style="font-family:inherit" autocomplete="off"
+                    placeholder="Объём, материалы, сроки, особые условия…"></textarea>
           <div class="err" id="eDesc">Опишите задачу подробнее (мин. 20 символов)</div></div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div class="frm-grid">
           <div class="fg"><label for="nCat">Категория</label><select class="inp" id="nCat"></select></div>
           <div class="fg"><label for="nCity">Город</label>
             <select class="inp" id="nCity"><option>Москва</option><option>Санкт-Петербург</option><option>Казань</option>
               <option>Екатеринбург</option><option>Новосибирск</option><option>Удалённо</option></select></div>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div class="frm-grid">
           <div class="fg"><label for="nPrice">Бюджет, ₽ *</label>
-            <input class="inp" id="nPrice" type="number" min="100" step="100" placeholder="5000">
+            <input class="inp" id="nPrice" type="number" min="100" step="100" inputmode="numeric"
+                   autocomplete="off" enterkeyhint="done" placeholder="5000">
             <div class="err" id="ePrice">Укажите бюджет от 100 ₽</div></div>
           <div class="fg"><label for="nDate">Срок</label>
             <select class="inp" id="nDate"><option>Сегодня (срочно)</option><option>На этой неделе</option>
@@ -1682,7 +1805,7 @@ from bs4 import BeautifulSoup
         <div class="hint">Заказ появится в ленте сразу и останется в этом браузере (демо-режим, без сервера).</div>
       </form>
     </div>
-    <div class="mdl-f"><button class="btn btn-p" id="nSubmit">Опубликовать заказ</button>
+    <div class="mdl-f"><button class="btn btn-p" id="nSubmit" type="submit" form="newForm">Опубликовать заказ</button>
       <button class="btn btn-o" data-close>Отмена</button></div>
   </div>
 </div>
@@ -1697,7 +1820,7 @@ from bs4 import BeautifulSoup
       <a class="stk-i" href="#how" data-close><span class="stk-n"><svg class="vi" aria-hidden="true"><use href="#i-compass"/></svg></span><div><div class="stk-t">Как это работает</div><div class="stk-p">4 шага</div></div></a>
       <a class="stk-i" href="#guide" data-close><span class="stk-n"><svg class="vi" aria-hidden="true"><use href="#i-book"/></svg></span><div><div class="stk-t">Гайд «Лиды без бюджета»</div><div class="stk-p">8 разделов + промпты</div></div></a>
       <a class="stk-i" href="#demo" data-close><span class="stk-n"><svg class="vi" aria-hidden="true"><use href="#i-brain"/></svg></span><div><div class="stk-t">ИИ-квалификатор</div><div class="stk-p">Демо в браузере</div></div></a>
-      <button class="stk-i" type="button" data-splash data-close style="width:100%;text-align:left"><span class="stk-n"><svg class="vi" aria-hidden="true"><use href="#i-dot"/></svg></span><div><div class="stk-t">Показать заставку</div><div class="stk-p">Повторить 5-секундную анимацию</div></div></button>
+      <button class="stk-i" type="button" data-splash data-close style="width:100%;text-align:left"><span class="stk-n"><svg class="vi" aria-hidden="true"><use href="#i-dot"/></svg></span><span><span class="stk-t">Показать заставку</span><span class="stk-p">Повторить 5-секундную анимацию</span></span></button>
     </div></div>
     <div class="mdl-f"><button class="btn btn-p btn-blk" data-open="newOrder" data-close>+ Разместить заказ</button></div>
   </div>
@@ -1722,12 +1845,12 @@ from bs4 import BeautifulSoup
   <div class="mdl">
     <div class="mdl-h"><h3>Что нового</h3><button class="iconbtn" data-close aria-label="Закрыть"><svg class="vi" aria-hidden="true"><use href="#i-x"/></svg></button></div>
     <div class="mdl-b"><div class="pd">
-      <div class="hs"><b>Приложение обновилось — переустановите ярлык</b>
+      <div class="hs"><b>Установите обновлённый ярлык на телефон</b>
         <ol>
-          <li>Откройте сайт в Safari и нажмите <b>Поделиться</b> (квадрат со стрелкой вверх).</li>
-          <li>Выберите <b>На экран «Домой»</b> и нажмите <b>Добавить</b>.</li>
-          <li class="warn">Старый ярлык удалите долгим нажатием → «Удалить приложение».
-              Иначе останутся два значка, а второй будет открывать устаревшую версию.</li>
+          <li><b>iPhone:</b> откройте сайт в Safari → <b>Поделиться</b> → <b>На экран «Домой»</b>.</li>
+          <li><b>Android:</b> откройте сайт в Chrome → меню ⋮ → <b>Установить приложение</b>
+              или <b>Добавить на главный экран</b>.</li>
+          <li class="warn">Если старый ярлык уже есть, удалите его долгим нажатием перед установкой нового.</li>
         </ol></div>
       <div id="clList"></div>
     </div></div>
@@ -1844,9 +1967,9 @@ from bs4 import BeautifulSoup
     <div class="mdl-b">
       <div id="accState"></div>
       <div id="authStep1">
-        <label for="aPhone">Номер телефона</label>
-        <input id="aPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="18"
-               placeholder="+7 900 000-00-00">
+        <label class="auth-phone-label" for="aPhone">Номер телефона</label>
+        <input class="inp" id="aPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="18"
+               enterkeyhint="send" placeholder="+7 900 000-00-00">
         <label class="agree" for="aAgree"><input type="checkbox" id="aAgree">
           <span>Даю согласие на обработку моих персональных данных в соответствии с
           <a href="#" data-doc="consent">Согласием на обработку персональных данных</a>.
@@ -1859,11 +1982,11 @@ from bs4 import BeautifulSoup
         <div class="sms-hint">Код отправлен на <b id="aEcho"></b>. Введите 4 цифры.</div>
         <div class="sms-demo" id="aDemoBox">Демо-режим: сервера и SMS-шлюза нет,
           поэтому код показан здесь.<b id="aDemoCode"></b></div>
-        <div class="code">
-          <input class="cd" inputmode="numeric" maxlength="1" aria-label="Первая цифра кода">
-          <input class="cd" inputmode="numeric" maxlength="1" aria-label="Вторая цифра кода">
-          <input class="cd" inputmode="numeric" maxlength="1" aria-label="Третья цифра кода">
-          <input class="cd" inputmode="numeric" maxlength="1" aria-label="Четвёртая цифра кода">
+        <div class="sms-code">
+          <input class="cd" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="1" aria-label="Первая цифра кода">
+          <input class="cd" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="1" aria-label="Вторая цифра кода">
+          <input class="cd" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="1" aria-label="Третья цифра кода">
+          <input class="cd" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="done" maxlength="1" aria-label="Четвёртая цифра кода">
         </div>
         <div class="qf-err" id="aCodeErr"></div>
         <button class="btn btn-p btn-blk" type="button" id="aVerify" style="margin-top:12px">Подтвердить</button>
@@ -1893,6 +2016,57 @@ var store={get:function(k,d){try{var v=localStorage.getItem(k);return v===null?d
 var toastT;
 function toast(msg){var t=$('#toast');t.textContent=msg;t.classList.add('on');
   clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('on');},2600);}
+
+/* ---------- экран телефона, клавиатура и фиксированные панели ---------- */
+var viewportBase=0,fixedRaf=0;
+function isFormField(el){return !!(el&&/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));}
+function syncFixedInsets(){
+  if(fixedRaf)return;
+  var run=function(){
+    fixedRaf=0;
+    var bar=$('#cbar'),stick=$('#stick');
+    var cookie=!!(bar&&bar.classList.contains('on'));
+    document.body.classList.toggle('cookie-visible',cookie);
+    var mobile=window.innerWidth<=880;
+    var stickOn=!!(mobile&&stick&&stick.classList.contains('is-visible')&&!cookie&&
+      !document.body.classList.contains('keyboard-open'));
+    var sh=stickOn?Math.ceil(stick.getBoundingClientRect().height):0;
+    var ch=cookie?Math.ceil(bar.getBoundingClientRect().height):0;
+    document.body.style.setProperty('--stick-h',sh+'px');
+    document.body.style.setProperty('--cookie-h',ch+'px');
+  };
+  if(window.requestAnimationFrame)fixedRaf=window.requestAnimationFrame(run);else run();
+}
+function syncVisualViewport(){
+  var vv=window.visualViewport;
+  var h=Math.max(1,Math.round(vv?vv.height:(window.innerHeight||document.documentElement.clientHeight||1)));
+  var active=isFormField(document.activeElement);
+  if(!active||!viewportBase)viewportBase=h;else viewportBase=Math.max(viewportBase,h);
+  var keyboard=window.innerWidth<=880&&active&&(viewportBase-h)>Math.max(120,viewportBase*.18);
+  document.documentElement.style.setProperty('--app-height',h+'px');
+  document.body.classList.toggle('keyboard-open',keyboard);
+  syncFixedInsets();
+  if(keyboard){setTimeout(function(){
+    var el=document.activeElement;if(!isFormField(el))return;
+    var r=el.getBoundingClientRect();
+    if(r.bottom>h-16||r.top<8)try{el.scrollIntoView({block:'center'});}catch(e){}
+  },60);}
+}
+window.syncFixedInsets=syncFixedInsets;
+window.addEventListener('resize',syncVisualViewport,{passive:true});
+window.addEventListener('orientationchange',function(){viewportBase=0;setTimeout(syncVisualViewport,80);},{passive:true});
+if(window.visualViewport){
+  window.visualViewport.addEventListener('resize',syncVisualViewport,{passive:true});
+  window.visualViewport.addEventListener('scroll',syncVisualViewport,{passive:true});
+}
+document.addEventListener('focusin',function(e){if(isFormField(e.target))setTimeout(syncVisualViewport,40);});
+document.addEventListener('focusout',function(){setTimeout(syncVisualViewport,80);});
+if('ResizeObserver' in window){
+  var fixedRO=new ResizeObserver(syncFixedInsets);
+  if($('#stick'))fixedRO.observe($('#stick'));
+  if($('#cbar'))fixedRO.observe($('#cbar'));
+}
+syncVisualViewport();syncFixedInsets();
 
 /* ---------- данные ---------- */
 var CATS=[
@@ -2009,7 +2183,8 @@ var MASTERS=[
   document.documentElement.setAttribute('data-theme',th);syncTheme();
 })();
 function syncTheme(){var d=document.documentElement.getAttribute('data-theme')==='dark';
-  $('#themeBtn').innerHTML=d?vi('sun'):vi('moon');}
+  $('#themeBtn').innerHTML=d?vi('sun'):vi('moon');
+  var mc=$('meta[name="theme-color"]');if(mc)mc.setAttribute('content',d?'#4d000a':'#d6001c');}
 $('#themeBtn').addEventListener('click',function(){
   var d=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
   document.documentElement.setAttribute('data-theme',d);store.set('zp-theme',d);syncTheme();
@@ -2086,15 +2261,15 @@ function renderOrders(){
     if(o.ver)t.push('<span class="tag v">'+vi('check')+' проверен</span>');
     if(o.replied)t.push('<span class="tag c">'+vi('okcirc')+' вы откликнулись</span>');
     o.req.slice(0,3).forEach(function(r){t.push('<span class="tag">'+esc(r)+'</span>');});
-    return '<div class="ord" role="button" tabindex="0" data-id="'+o.id+'"><div class="ord-l">'+
-      '<div class="ord-t">'+esc(o.title)+'</div>'+
+    return '<article class="ord" data-id="'+o.id+'" aria-labelledby="ord-title-'+o.id+'"><div class="ord-l">'+
+      '<button class="ord-t" type="button" id="ord-title-'+o.id+'">'+esc(o.title)+'</button>'+
       '<div class="price num">'+nf(o.price)+' ₽<small>'+esc(o.pt)+'</small></div>'+
       '<div class="ord-co"><span class="lg">ЗП</span>'+esc(o.co)+' · '+esc(o.city)+'</div>'+
       '<div class="ord-d">'+esc(o.desc)+'</div>'+
       '<div class="ord-meta">'+catIcon(o.cat)+' '+esc(catName(o.cat))+' · '+esc(o.when)+' · '+esc(agoTxt(o.ago))+'</div>'+
       '<div class="tags">'+t.join('')+'</div></div>'+
       '<div class="ord-r"><button class="btn btn-p btn-sm ord-act" data-act="'+o.id+'">Откликнуться</button>'+
-      '<div class="resp">'+o.resp+' отклик'+(o.resp===1?'':'ов')+' · '+esc(agoTxt(o.ago))+'</div></div></div>';
+      '<div class="resp">'+o.resp+' отклик'+(o.resp===1?'':'ов')+' · '+esc(agoTxt(o.ago))+'</div></div></article>';
   }).join(''):'<div class="empty"><b>Ничего не найдено</b>Попробуйте смягчить фильтры или очистить поиск.</div>';
   var pg='';
   for(var i=1;i<=pages;i++)pg+='<button class="pg'+(i===F.page?' on':'')+'" data-p="'+i+'">'+i+'</button>';
@@ -2129,14 +2304,28 @@ function renderMasters(){
 }
 
 /* ---------- модалки ---------- */
-var lastFocus=null;
+var lastFocus=null,lockY=0,pageLocked=false;
+function lockPage(){
+  if(pageLocked)return;
+  lockY=window.pageYOffset||document.documentElement.scrollTop||0;
+  document.body.style.setProperty('--lock-top',(-lockY)+'px');
+  document.body.classList.add('modal-open');pageLocked=true;
+}
+function unlockPage(){
+  if(!pageLocked)return;
+  document.body.classList.remove('modal-open');
+  document.body.style.removeProperty('--lock-top');pageLocked=false;
+  document.documentElement.scrollTop=lockY;document.body.scrollTop=lockY;
+}
 function openM(id){var o=$('#ovl'+id);if(!o){console.warn('нет модалки #ovl'+id);return;}
-  lastFocus=document.activeElement;o.classList.add('on');
-  document.body.style.overflow='hidden';var f=$('#ovl'+id+' .mdl-b input, #ovl'+id+' .mdl-b textarea, #ovl'+id+' .iconbtn');
+  if(!$('.ovl.on'))lastFocus=document.activeElement;
+  $$('.ovl.on').forEach(function(x){x.classList.remove('on');});
+  o.classList.add('on');lockPage();
+  var f=$('#ovl'+id+' .mdl-b input, #ovl'+id+' .mdl-b textarea, #ovl'+id+' .iconbtn');
   if(f&&window.innerWidth>860)setTimeout(function(){try{f.focus();}catch(e){}},80);}
 function closeAll(){$$('.ovl').forEach(function(o){o.classList.remove('on');});
-  document.body.style.overflow='';if(lastFocus&&lastFocus.focus)try{lastFocus.focus();}catch(e){}
-  if(window.liveFlush)try{window.liveFlush();}catch(e){}}
+  unlockPage();if(lastFocus&&lastFocus.focus)try{lastFocus.focus();}catch(e){}
+  if(window.liveFlush)try{window.liveFlush();}catch(e){}syncFixedInsets();}
 document.addEventListener('click',function(e){
   if(e.target.closest('[data-splash]')){closeAll();if(window.showSplash)window.showSplash();return;}
   var op=e.target.closest('[data-open]');
@@ -2162,8 +2351,6 @@ var MODAL={neworder:'New',order:'Order',master:'Master',menu:'Menu',
   ver:'Ver',policy:'Policy',consent:'Consent',auth:'Auth'};
 function cap(s){return MODAL[String(s).toLowerCase()]||s;}
 document.addEventListener('keydown',function(e){
-  if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.classList&&e.target.classList.contains('ord')){
-    e.preventDefault();showOrder(+e.target.getAttribute('data-id'));return;}
   if(e.key==='Escape')closeAll();
   if(e.key==='Tab'&&$$('.ovl.on').length){
     var m=$('.ovl.on'),f=$$('a[href],button:not([disabled]),input,select,textarea',m)
@@ -2227,7 +2414,8 @@ function showMaster(i){
 }
 
 /* ---------- новая заявка ---------- */
-$('#nSubmit').addEventListener('click',function(){
+function submitNewOrder(e){
+  if(e)e.preventDefault();
   var t=$('#nTitle').value.trim(),d=$('#nDesc').value.trim(),p=+$('#nPrice').value;
   var ok=true;
   function mark(inp,err,bad){$(inp).classList.toggle('bad',bad);$(err).style.display=bad?'block':'none';if(bad)ok=false;}
@@ -2243,7 +2431,9 @@ $('#nSubmit').addEventListener('click',function(){
   closeAll();renderOrders();renderHeroFeed();
   toast('Заказ опубликован в ленте ✓');
   $('#feed').scrollIntoView({behavior:'smooth'});
-});
+}
+$('#newForm').addEventListener('submit',submitNewOrder);
+$('#nSubmit').addEventListener('click',submitNewOrder);
 
 /* ---------- события фильтров ---------- */
 var deb;
@@ -2607,17 +2797,23 @@ $('#faqList').addEventListener('click',function(e){
 });
 
 /* липкий CTA: показываем, когда первый экран пролистали */
-window.addEventListener('scroll',function(){
+function syncStickyCTA(){
   var st=$('#stick');if(!st)return;
+  var mobile=window.innerWidth<=880;
   var past=window.scrollY>(window.innerHeight||600)*0.7;
   var near=document.getElementById('cta').getBoundingClientRect().top<(window.innerHeight||600);
-  st.style.display=(past&&!near)?'':'none';
-},{passive:true});
+  st.classList.toggle('is-visible',mobile&&past&&!near);
+  syncFixedInsets();
+}
+window.addEventListener('scroll',syncStickyCTA,{passive:true});
+syncStickyCTA();
 
 /* ---------- старт ---------- */
 var rszT;
 window.addEventListener('resize',function(){clearTimeout(rszT);rszT=setTimeout(function(){
-  var p=window.innerWidth<860?6:8;if(p!==PER){PER=p;F.page=1;renderOrders();}},200);});
+  var p=window.innerWidth<860?6:8;if(p!==PER){PER=p;F.page=1;renderOrders();}
+  syncStickyCTA();syncFixedInsets();
+},200);});
 
 renderOrders();renderHeroFeed();renderMasters();
 reveal($('#masterList'));
@@ -2629,11 +2825,18 @@ $$('.gp .prompt').forEach(function(p,i){p.classList.add('rv');p.style.setPropert
 reveal($('.guide'));
 reveal($('.steps')?$('.steps').parentNode:null);
 /* =========================================================
-   ver 1.1 — ВЕРСИЯ, СПИСОК ИЗМЕНЕНИЙ, СОГЛАСИЯ, АККАУНТ
+   ver 1.2 — ВЕРСИЯ, СПИСОК ИЗМЕНЕНИЙ, СОГЛАСИЯ, АККАУНТ
    ========================================================= */
 (function(){
-var VER='1.1';
+var VER='1.2';
 var CHANGELOG=[
+ {v:'1.2',d:'2 декабря 2026',items:[
+   'Полная адаптация интерфейса для iPhone и Android, включая горизонтальную ориентацию',
+   'Корректные безопасные зоны вокруг Dynamic Island, вырезов и домашнего индикатора',
+   'Мобильная клавиатура больше не перекрывает формы, модальные окна и кнопки',
+   'Поля не увеличивают страницу в Safari; у телефона, бюджета и SMS-кода правильные клавиатуры',
+   'Увеличены зоны нажатия и устранено наложение нижнего меню, CTA и cookie-баннера',
+   'Добавлены ярлык, иконки и установка на главный экран iOS и Android']},
  {v:'1.1',d:'15 ноября 2026',items:[
    'Структура под заказчика: постановка задачи на первом экране, цены, отзывы, FAQ',
    'Единый красный стиль и контурные SVG-иконки вместо эмодзи',
@@ -2678,11 +2881,11 @@ window.logConsent=logConsent;   /* нужен обработчику формы 
 (function(){
   var bar=$('#cbar');if(!bar)return;
   if(store.get('zp-consent',null))return;
-  setTimeout(function(){bar.classList.add('on');},1200);
+  setTimeout(function(){bar.classList.add('on');syncFixedInsets();},1200);
   function accept(kind){
     store.set('zp-consent',{kind:kind,at:new Date().toISOString(),ver:VER});
     logConsent('cookie-'+kind);
-    bar.classList.remove('on');
+    bar.classList.remove('on');syncFixedInsets();
     toast(kind==='all'?'Согласие сохранено':'Сохранены только необходимые данные');
   }
   $('#cAll').addEventListener('click',function(){accept('all');});
@@ -2740,6 +2943,9 @@ $('#aPhone').addEventListener('input',function(){
   var p=maskPhone(this.value);this.value=p;aErr('');
   $('#aAgree').parentNode.classList.remove('bad');
 });
+$('#aPhone').addEventListener('keydown',function(e){
+  if(e.key==='Enter'){e.preventDefault();$('#aSend').click();}
+});
 $('#aSend').addEventListener('click',function(){
   var d=digits($('#aPhone').value);
   if(d.length!==11){aErr('Введите номер полностью: +7 и 10 цифр');$('#aPhone').focus();return;}
@@ -2780,21 +2986,34 @@ document.addEventListener('click',function(e){
   console.info('[ЗаказПро] демо-код подтверждения:',CODE);
   startResend();toast('Код отправлен повторно');
 });
+function fillSmsCode(value,arr){
+  var d=digits(value).slice(0,4);if(!d)return false;
+  for(var k=0;k<4;k++)if(arr[k])arr[k].value=d[k]||'';
+  $('#aCodeErr').classList.remove('on');
+  if(arr[Math.min(d.length,3)])arr[Math.min(d.length,3)].focus();
+  return true;
+}
 $$('#authStep2 .cd').forEach(function(inp,i,arr){
+  /* iOS может передать весь one-time-code одним beforeinput даже при maxlength=1. */
+  inp.addEventListener('beforeinput',function(e){
+    var d=digits(e.data||'');
+    if(d.length>1){e.preventDefault();fillSmsCode(d,arr);}
+  });
   inp.addEventListener('input',function(){
-    this.value=this.value.replace(/\D/g,'').slice(0,1);
+    var d=digits(this.value);
+    if(d.length>1){fillSmsCode(d,arr);return;}
+    this.value=d.slice(0,1);
     $('#aCodeErr').classList.remove('on');
     if(this.value&&arr[i+1])arr[i+1].focus();
   });
   inp.addEventListener('keydown',function(e){
+    if(e.key==='Enter'){e.preventDefault();$('#aVerify').click();return;}
     if(e.key==='Backspace'&&!this.value&&arr[i-1])arr[i-1].focus();
   });
   inp.addEventListener('paste',function(e){
     var d=digits((e.clipboardData||window.clipboardData).getData('text')).slice(0,4);
     if(!d)return;
-    e.preventDefault();
-    for(var k=0;k<4;k++)if(arr[k])arr[k].value=d[k]||'';
-    if(arr[Math.min(d.length,3)])arr[Math.min(d.length,3)].focus();
+    e.preventDefault();fillSmsCode(d,arr);
   });
 });
 $('#aVerify').addEventListener('click',function(){

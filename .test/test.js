@@ -2,7 +2,8 @@ const fs = require('fs');
 const path = require('path');
 const { JSDOM, VirtualConsole } = require(path.join('jsdom'));
 
-const html = fs.readFileSync('/home/user/index.html', 'utf8');
+const root = path.resolve(__dirname, '..');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const errs = [];
 const vc = new VirtualConsole();
 vc.on('jsdomError', e => errs.push('jsdomError: ' + (e.detail ? e.detail.stack : e.message)));
@@ -59,11 +60,10 @@ const ok = (name, cond, extra = '') => {
   ok('есть кольцо-спиннер (@keyframes spSpin)', !!$('#splash .sp-ring') && /@keyframes spSpin/.test(cssAll));
   ok('есть счётчик процентов', !!$('#spPct') && /^\d+%$/.test($('#spPct').textContent), $('#spPct').textContent);
   const st = $('#splash').getAttribute('style') || '';
-  ok('критические стили инлайном: position:fixed', /position:\s*fixed/.test(st), st);
-  ok('критические стили инлайном: на весь экран (top/left/right/bottom 0)',
-     /top:0/.test(st) && /left:0/.test(st) && /right:0/.test(st) && /bottom:0/.test(st));
-  ok('критические стили инлайном: максимальный z-index', /z-index:\s*2147483647/.test(st), st);
-  ok('критические стили инлайном: красный фон #d6001c', /background:\s*#d6001c/i.test(st));
+  ok('у заставки нет дублирующих инлайн-стилей', st === '', st);
+  ok('заставка использует высоту видимой области телефона', /\.splash\{height:var\(--app-height\)\}/.test(cssAll));
+  ok('критические стили заставки находятся в CSS',
+     /\.splash\{[^}]*position:fixed/.test(cssAll) && /\.splash\{[^}]*inset:0/.test(cssAll));
   ok('кнопка «Пропустить» убрана из заставки', !$('#spSkip') && !/Пропустить/.test($('#splash').textContent));
   ok('в CSS не осталось стилей .sp-skip', !/\.sp-skip/.test(cssAll));
   ok('скролл страницы заблокирован на время заставки', document.body.classList.contains('splash-on'));
@@ -128,6 +128,12 @@ const ok = (name, cond, extra = '') => {
   ok('меню закрывается', !$('#ovlMenu').classList.contains('on'));
 
   click($('.hdr [data-open="newOrder"]')); await sleep(60);
+  // В jsdom синтетический клик может совпасть с окончанием 5-секундной заставки,
+  // когда автоматически открывается «Что нового». В реальном браузере заставка
+  // перехватывает касания; в тесте просто закрываем служебное окно и повторяем.
+  if ($('#ovlVer').classList.contains('on') && !$('#ovlNew').classList.contains('on')) {
+    click($('#ovlVer [data-close]')); click($('.hdr [data-open="newOrder"]')); await sleep(60);
+  }
   ok('кнопка «+ Заказ» открывает форму (маппинг data-open)', $('#ovlNew').classList.contains('on'));
   click($('#ovlNew [data-close]')); await sleep(60);
 
@@ -242,7 +248,10 @@ const ok = (name, cond, extra = '') => {
   ok('нет внешних <script src>', $$('script[src]').length === 0);
   ok('нет внешних изображений', $$('img[src^=http]').length === 0);
   ok('есть viewport meta', /width=device-width/.test($('meta[name=viewport]').content));
-  ok('один самодостаточный файл', html.length > 90000, html.length + ' байт');
+  ok('viewport учитывает вырезы и экранную клавиатуру',
+     /viewport-fit=cover/.test($('meta[name=viewport]').content) &&
+     /interactive-widget=resizes-content/.test($('meta[name=viewport]').content));
+  ok('основная логика остаётся встроенной без внешних скриптов', html.length > 90000, html.length + ' байт');
 
 
   console.log('\n12. ДИЗАЙН-СИСТЕМА hh.ru (Magritte)');
@@ -271,8 +280,9 @@ const ok = (name, cond, extra = '') => {
 
   console.log('\n13. КАРТОЧКА ЗАКАЗА (стиль вакансии hh)');
   const c0 = $('#orderList .ord');
-  ok('карточка — div с role=button', c0.tagName === 'DIV' && c0.getAttribute('role') === 'button', c0.tagName);
-  ok('карточка доступна с клавиатуры (tabindex=0)', c0.getAttribute('tabindex') === '0');
+  ok('карточка — семантический article', c0.tagName === 'ARTICLE', c0.tagName);
+  ok('заголовок карточки доступен с клавиатуры отдельной кнопкой',
+     c0.querySelector('.ord-t').tagName === 'BUTTON');
   ok('есть кнопка «Откликнуться»', !!c0.querySelector('.ord-act'));
   ok('есть строка заказчика', !!c0.querySelector('.ord-co') && c0.querySelector('.ord-co').textContent.trim().length > 4,
      c0.querySelector('.ord-co') && c0.querySelector('.ord-co').textContent);
@@ -315,7 +325,8 @@ const ok = (name, cond, extra = '') => {
   ok('счётчик мастеров досчитал (count-up)', norm($('#stMasters').textContent) === '38 200', $('#stMasters').textContent);
 
   console.log('\n15. ДОСТУПНОСТЬ НОВОЙ РАЗМЕТКИ');
-  ok('каждая карточка заказа имеет role=button', $$('#orderList .ord').every(o => o.getAttribute('role') === 'button'));
+  ok('каждая карточка заказа имеет отдельную кнопку-заголовок',
+     $$('#orderList .ord').every(o => o.tagName === 'ARTICLE' && o.querySelector('button.ord-t')));
   ok('у кнопок отклика есть текст', $$('.ord-act').every(b => b.textContent.trim() === 'Откликнуться'));
   ok('нет карточек без заголовка', $$('#orderList .ord').every(o => o.querySelector('.ord-t').textContent.length > 5));
 
@@ -561,16 +572,33 @@ const ok = (name, cond, extra = '') => {
   ok('спрайт не занимает места', /\.sprite\{position:absolute;width:0;height:0/.test(cssAll));
 }
 
-console.log('\n20. VER 1.1: ВЕРСИЯ, СОГЛАСИЯ, АККАУНТ');
+console.log('\n20. VER 1.2: МОБИЛЬНАЯ ВЕРСИЯ, СОГЛАСИЯ, АККАУНТ');
 {
   // --- версия и список изменений
-  ok('в подвале указана версия 1.1', $('#fVer').textContent === 'ver 1.1', $('#fVer').textContent);
+  ok('в подвале указана версия 1.2', $('#fVer').textContent === 'ver 1.2', $('#fVer').textContent);
   ok('список изменений отрисован', $$('#clList .cl li').length >= 6,
      String($$('#clList .cl li').length));
-  ok('в списке есть заголовок ver 1.1', /ver 1\.1/.test($('#clList').textContent));
-  ok('в окне обновления есть инструкция переустановить ярлык',
-     /переустановите ярлык/i.test($('#ovlVer').textContent) &&
-     /Старый ярлык удалите/.test($('#ovlVer').textContent));
+  ok('в списке есть заголовок ver 1.2', /ver 1\.2/.test($('#clList').textContent));
+  ok('в окне обновления есть инструкции для iPhone и Android',
+     /iPhone/.test($('#ovlVer').textContent) && /Android/.test($('#ovlVer').textContent) &&
+     /старый ярлык/i.test($('#ovlVer').textContent));
+
+  // --- iOS / Android
+  ok('подключён web app manifest', $('link[rel="manifest"]').getAttribute('href') === 'manifest.webmanifest');
+  ok('есть Apple touch icon', $('link[rel="apple-touch-icon"]').getAttribute('href') === 'apple-touch-icon.png');
+  ok('мобильные иконки существуют',
+     ['apple-touch-icon.png','icon-192.png','icon-512.png','icon.svg','manifest.webmanifest']
+       .every(f => fs.existsSync(path.join(root, f))));
+  ok('safe-area учитывает все четыре стороны',
+     ['top','right','bottom','left'].every(side => cssAll.includes('safe-area-inset-' + side)));
+  ok('поля на телефоне имеют шрифт 16px против автозума Safari',
+     /\.inp,select\.inp,textarea\.inp,\.qf-f select,#aPhone\{font-size:16px\}/.test(cssAll));
+  ok('элементы управления имеют мобильную зону нажатия 44px', /min-height:44px/.test(cssAll));
+  ok('бюджет вызывает цифровую клавиатуру', $('#nPrice').getAttribute('inputmode') === 'numeric');
+  ok('SMS-код поддерживает one-time-code',
+     $$('#authStep2 .cd').some(i => i.getAttribute('autocomplete') === 'one-time-code') &&
+     $$('#authStep2 .cd').every(i => i.getAttribute('inputmode') === 'numeric'));
+  ok('мобильная клавиатура учтена через VisualViewport', /window\.visualViewport/.test(html));
 
   // --- согласие на cookie
   ok('баннер согласия есть в разметке', !!$('#cbar'));
@@ -580,7 +608,7 @@ console.log('\n20. VER 1.1: ВЕРСИЯ, СОГЛАСИЯ, АККАУНТ');
   click($('#cAll')); await sleep(60);
   ok('после принятия баннер скрыт', !$('#cbar').classList.contains('on'));
   ok('согласие записано с датой и версией',
-     JSON.parse(window.localStorage.getItem('zp-consent')).ver === '1.1' &&
+     JSON.parse(window.localStorage.getItem('zp-consent')).ver === '1.2' &&
      !!JSON.parse(window.localStorage.getItem('zp-consent')).at);
 
   // --- юридические документы
