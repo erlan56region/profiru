@@ -1,8 +1,8 @@
 const fs=require('fs'),path=require('path');
-const {JSDOM,VirtualConsole}=require('/home/user/.test/node_modules/jsdom');
+const {JSDOM,VirtualConsole}=require('jsdom');
 const errs=[];const vc=new VirtualConsole();
 vc.on('jsdomError',e=>errs.push('jsdomError: '+(e.detail?e.detail.stack:e.message)));
-const dom=new JSDOM(fs.readFileSync('/home/user/index.html','utf8'),{runScripts:'dangerously',pretendToBeVisual:true,url:'https://e.test/',virtualConsole:vc});
+const dom=new JSDOM(fs.readFileSync(path.resolve(__dirname,'..','index.html'),'utf8'),{runScripts:'dangerously',pretendToBeVisual:true,url:'https://e.test/',virtualConsole:vc});
 const {window}=dom,document=window.document;
 window.HTMLElement.prototype.scrollIntoView=()=>{};window.Element.prototype.scrollIntoView=()=>{};
 const $=s=>document.querySelector(s);
