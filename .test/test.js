@@ -74,7 +74,7 @@ const ok = (name, cond, extra = '') => {
   ok('нет ошибок выполнения при загрузке', errs.length === 0, errs.join(' | '));
   ok('лента заказов отрендерилась', $$('#orderList .ord').length > 0, 'карточек: ' + $$('#orderList .ord').length);
   ok('пагинация 8 карточек на десктопе', $$('#orderList .ord').length === 8, 'факт: ' + $$('#orderList .ord').length);
-  ok('счётчик заказов не пустой', /Найдено заказов: \d+/.test($('#feedCount').textContent), $('#feedCount').textContent);
+  ok('счётчик демо-задач не пустой', /Примеров задач: \d+/.test($('#feedCount').textContent), $('#feedCount').textContent);
   ok('10 категорий с ценами', $$('#catGrid .cat').length === 10, String($$('#catGrid .cat').length));
   ok('3 горячих заказа в герое', $$('#heroFeed .mini').length === 3, String($$('#heroFeed .mini').length));
   ok('8 мастеров в каталоге', $$('#masterList .mst').length === 8, String($$('#masterList .mst').length));
@@ -177,7 +177,7 @@ const ok = (name, cond, extra = '') => {
   ok('заказ опубликован и модалка закрыта', !$('#ovlNew').classList.contains('on'));
   ok('новый заказ в начале ленты', /Тестовый заказ/.test($$('#orderList .ord')[0].textContent));
   ok('форма очищена после публикации', $('#nTitle').value === '');
-  ok('счётчик вырос на 1', /Найдено заказов: 18/.test($('#feedCount').textContent), $('#feedCount').textContent);
+  ok('счётчик вырос на 1', /Примеров задач: 18/.test($('#feedCount').textContent), $('#feedCount').textContent);
 
   console.log('\n5. ГАЙД');
   ok('первый раздел виден по умолчанию', $('.gp[data-g="1"]').classList.contains('on'));

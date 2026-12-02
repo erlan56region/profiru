@@ -1511,9 +1511,9 @@ body.cookie-visible .stick{display:none!important}
 <section class="sec" id="feed" style="padding-top:0">
   <div class="wrap">
     <div class="sec-h">
-      <div><h2>Лента заказов</h2><p>Обновляется каждые 30 секунд. Откликайтесь первыми — у свежих заказов конверсия выше.</p></div>
+      <div><h2>Демонстрационная лента</h2><p>Вымышленные карточки меняют возраст и иногда добавляются каждые 25 секунд. Реальным заказчикам отклики не отправляются.</p></div>
       <div class="sp"></div>
-      <button class="btn btn-o btn-sm" data-open="newOrder">+ Разместить заказ</button>
+      <button class="btn btn-o btn-sm" data-open="newOrder">+ Создать демо-задачу</button>
     </div>
 
     <div class="feed">
@@ -1613,18 +1613,18 @@ body.cookie-visible .stick{display:none!important}
 
     <!-- 1 -->
     <article class="gp on" data-g="1">
-      <h3>1. Почему ручная работа убивает вашу прибыль</h3>
+      <h3>1. Как оценить затраты на ручной поиск</h3>
       <div class="body">
-        <p><strong>Типичный день менеджера по продажам в малом бизнесе:</strong></p>
+        <p><strong>Иллюстративный сценарий, а не статистика или обещание результата:</strong></p>
         <ul>
           <li>2 часа — листает чаты и форумы в поисках упоминаний</li>
           <li>1,5 часа — копирует контакты в таблицу</li>
           <li>1 час — пишет шаблонные сообщения, которые игнорируют</li>
-          <li><strong>Итого: 4,5 часа в день ≈ 100 часов в месяц ≈ 0–3 сделки</strong></li>
+          <li><strong>Итого в примере: 4,5 часа в день ≈ 100 часов в месяц.</strong></li>
         </ul>
-        <div class="note ok"><b>Что меняет ИИ</b>Тот же объём работы выполняется за 20 минут в день, а качество отбора лидов
-          вырастает в разы, потому что машина не устаёт и не пропускает сообщения.</div>
-        <p>Проверьте на своих цифрах — калькулятор ниже показывает, сколько часов в месяц вы теряете на ручной перебор.</p>
+        <div class="note ok"><b>Гипотеза для проверки</b>Автоматический фильтр может сократить время первичного просмотра,
+          но качество и экономию нужно измерять на собственных данных; локальная эвристика ниже не гарантирует сделки.</div>
+        <p>Подставьте свои значения: калькулятор показывает математическую оценку времени по выбранным допущениям, а не прогноз продаж.</p>
       </div>
     </article>
 
@@ -1866,7 +1866,7 @@ from bs4 import BeautifulSoup
         </div>
       </div>
       <div class="calc-out">
-        <b id="saveH">0</b><span>часов в месяц экономится</span>
+        <b id="saveH">0</b><span>часов — расчётная разница в месяц</span>
         <div style="font-size:13px;margin-top:12px;opacity:.92;line-height:1.6" id="calcTxt">—</div>
       </div>
     </div>
@@ -2565,7 +2565,7 @@ $('#themeBtn').addEventListener('click',function(){
 /* ---------- селекты категорий ---------- */
 function fillCats(sel,withAll,allLabel){
   var h=withAll?'<option value="">'+(allLabel||'Все категории')+'</option>':'';
-  for(var i=0;i<CATS.length;i++)h+='<option value="'+CATS[i].id+'">'+CATS[i].i+' '+CATS[i].n+'</option>';
+  for(var i=0;i<CATS.length;i++)h+='<option value="'+CATS[i].id+'">'+CATS[i].n+'</option>';
   sel.innerHTML=h;
 }
 fillCats($('#fCat'),true);fillCats($('#nCat'),false);
@@ -2579,7 +2579,7 @@ function starRow(k){var t='';for(var i=1;i<=5;i++)t+=vi(i<=k?'star':'star-o');re
 $('#catGrid').innerHTML=CATS.map(function(c){
   return '<button class="cat" data-cat="'+c.id+'" data-price="'+c.id+'">'+
     '<span class="cat-i">'+vi(c.i)+'</span><b>'+esc(c.n)+'</b>'+
-    '<span class="cat-p">от '+nf(c.from)+' ₽<small>'+esc(c.unit)+' · '+nf(c.c)+' заказов</small></span>'+
+    '<span class="cat-p">от '+nf(c.from)+' ₽<small>'+esc(c.unit)+' · демо-цена</small></span>'+
     '<span class="cat-a">'+esc(c.pop)+' <i>'+vi('arrow')+'</i></span></button>';}).join('');
 $('#heroChips').innerHTML=['Собрать мебель','Уборка после ремонта','Перевезти вещи','Починить смеситель',
   'Сделать сайт','Репетитор к ОГЭ'].map(function(t){
@@ -2589,7 +2589,7 @@ $$('#heroChips .chip').forEach(function(c){c.addEventListener('click',function()
   $('#qErr').classList.remove('on');
   $('#qTitle').focus();
   $('#qTitle').scrollIntoView({behavior:'smooth',block:'center'});
-  toast('Подставили — добавьте детали и нажмите «Получить отклики»');});});
+  toast('Подставили — добавьте детали и сохраните демо-задачу');});});
 $('#mCat').innerHTML='<button class="chip on" data-mc="">Все</button>'+CATS.map(function(c){
   return '<button class="chip" data-mc="'+c.id+'">'+vi(c.i)+' '+esc(c.n)+'</button>';}).join('');
 reveal();
@@ -2626,7 +2626,7 @@ function renderOrders(){
   var list=filtered(),per=PER,pages=Math.max(1,Math.ceil(list.length/per));
   if(F.page>pages)F.page=pages;
   var start=(F.page-1)*per,cur=list.slice(start,start+per);
-  $('#feedCount').textContent='Найдено заказов: '+list.length;
+  $('#feedCount').textContent='Примеров задач: '+list.length;
   $('#orderList').innerHTML=cur.length?cur.map(function(o){
     var t=[];
     if(o.urg)t.push('<span class="tag u">'+vi('flame')+' срочно</span>');
@@ -2971,8 +2971,8 @@ function calc(){
   var manual=m*s*days/3600, ai=(20*60)*days/3600, save=Math.max(0,manual-ai);
   $('#saveH').textContent=save.toFixed(1).replace('.',',');
   $('#calcTxt').innerHTML='Ручной перебор: <b>'+manual.toFixed(1).replace('.',',')+' ч/мес</b><br>'+
-    'С ИИ-фильтром: <b>7,3 ч/мес</b> (20 мин/день)<br>Это примерно <b>'+(save/8).toFixed(0)+' рабочих дней</b>, '+
-    'которые можно отдать продажам.';
+    'Допущение для фильтра: <b>7,3 ч/мес</b> (20 мин/день)<br>Расчётная разница: <b>'+(save/8).toFixed(0)+' рабочих дней</b>. '+
+    'Фактическую экономию нужно измерить на своих данных.';
 }
 $('#msgIn').addEventListener('input',calc);$('#minIn').addEventListener('input',calc);calc();
 
