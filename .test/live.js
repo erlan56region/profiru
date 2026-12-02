@@ -1,0 +1,25 @@
+const fs=require('fs'),path=require('path');
+const {JSDOM,VirtualConsole}=require('/home/user/.test/node_modules/jsdom');
+const errs=[];const vc=new VirtualConsole();
+vc.on('jsdomError',e=>errs.push('jsdomError: '+(e.detail?e.detail.stack:e.message)));
+const dom=new JSDOM(fs.readFileSync('/home/user/index.html','utf8'),{runScripts:'dangerously',pretendToBeVisual:true,url:'https://e.test/',virtualConsole:vc});
+const {window}=dom,document=window.document;
+window.HTMLElement.prototype.scrollIntoView=()=>{};window.Element.prototype.scrollIntoView=()=>{};
+const $=s=>document.querySelector(s);
+const before=$('#feedLive').textContent;
+const ago0=[...document.querySelectorAll('#orderList .ord')].map(o=>o.textContent.match(/(\d+ мин назад|только что|\d+ ч назад)/)?.[0]);
+setTimeout(()=>{
+  const after=$('#feedLive').textContent;
+  const ago1=[...document.querySelectorAll('#orderList .ord')].map(o=>o.textContent.match(/(\d+ мин назад|только что|\d+ ч назад)/)?.[0]);
+  console.log('индикатор до :',before);
+  console.log('индикатор пос:',after);
+  console.log('возраст до   :',ago0.slice(0,4).join(' | '));
+  console.log('возраст после:',ago1.slice(0,4).join(' | '));
+  console.log('карточек     :',document.querySelectorAll('#orderList .ord').length);
+  console.log('ошибок       :',errs.length?errs.join('|'):'0');
+  const fmtOk=/онлайн · \d{2}:\d{2}/.test(after);
+  const ok = fmtOk && errs.length===0 && ago0.join()!==ago1.join() && document.querySelectorAll('#orderList .ord').length===8;
+  console.log('формат индикатора:',fmtOk?'✓':'✗','| возраст изменился:',ago0.join()!==ago1.join()?'✓':'✗');
+  console.log(ok?'✓ ЖИВАЯ ЛЕНТА РАБОТАЕТ (тик 25 с)':'✗ ЖИВАЯ ЛЕНТА НЕ ОБНОВИЛАСЬ');
+  process.exit(ok?0:1);
+},27000);
