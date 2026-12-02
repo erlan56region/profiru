@@ -48,7 +48,7 @@ const ok = (name, cond, extra = '') => {
      !$('#splash').classList.contains('gone') && !$('#splash').classList.contains('out'));
   ok('заставка — фиксированный слой поверх всего (z-index 500)',
      /\.splash\{[^}]*position:fixed/.test(cssAll) && /\.splash\{[^}]*z-index:500/.test(cssAll));
-  ok('фон заставки — фирменный красный hh #d6001c', /\.splash\{[^}]*#d6001c/i.test(cssAll));
+  ok('фон заставки — фирменный красный #d6001c', /\.splash\{[^}]*#d6001c/i.test(cssAll));
   ok('есть анимация логотипа (@keyframes spMark)', /@keyframes spMark/.test(cssAll));
   ok('есть посимвольная анимация названия (@keyframes spLetter)', /@keyframes spLetter/.test(cssAll));
   ok('название «заказпро» из 8 букв', $$('#splash .sp-name span').length === 8 &&
@@ -68,7 +68,7 @@ const ok = (name, cond, extra = '') => {
   ok('в CSS не осталось стилей .sp-skip', !/\.sp-skip/.test(cssAll));
   ok('скролл страницы заблокирован на время заставки', document.body.classList.contains('splash-on'));
   ok('заставка объявлена как status для скринридеров', $('#splash').getAttribute('role') === 'status');
-  ok('текст статуса загрузки виден', /Загружаем/.test($('#spTxt').textContent), $('#spTxt').textContent);
+  ok('текст статуса загрузки виден', /Готовим демо|Загружаем/.test($('#spTxt').textContent), $('#spTxt').textContent);
 
   console.log('\n1. ЗАГРУЗКА');
   ok('нет ошибок выполнения при загрузке', errs.length === 0, errs.join(' | '));
@@ -149,12 +149,14 @@ const ok = (name, cond, extra = '') => {
   click($('#oSend')); await sleep(60);
   ok('отклик отправлен и модалка закрыта', !$('#ovlOrder').classList.contains('on'));
   ok('появился тост', $('#toast').classList.contains('on'), $('#toast').textContent);
-  ok('в ленте появился бейдж «вы откликнулись»', /вы откликнулись/.test($('#orderList').textContent));
-  ok('карточка помечена как проверенный заказчик', /проверен/.test(before));
+  ok('в ленте появился бейдж сохранённого отклика', /отклик сохранён/.test($('#orderList').textContent));
+  ok('карточка явно помечена демонстрационной отметкой', /демо-отметка/.test(before));
 
   click($('#masterList .mst')); await sleep(60);
   ok('профиль мастера открывается', $('#ovlMaster').classList.contains('on'));
   ok('в профиле есть отзывы', /Отзывы/.test($('#mBody').textContent));
+  click($('#mFav')); await sleep(60);
+  ok('мастер добавляется в локальное избранное', JSON.parse(window.localStorage.getItem('zp-favorites')).length === 1);
   click($('#mInvite')); await sleep(60);
   ok('приглашение закрывает модалку', !$('#ovlMaster').classList.contains('on'));
 
@@ -254,7 +256,7 @@ const ok = (name, cond, extra = '') => {
   ok('основная логика остаётся встроенной без внешних скриптов', html.length > 90000, html.length + ' байт');
 
 
-  console.log('\n12. ДИЗАЙН-СИСТЕМА hh.ru (Magritte)');
+  console.log('\n12. СОБСТВЕННАЯ СИСТЕМА ДИЗАЙН-ТОКЕНОВ');
   const css = [...document.querySelectorAll('style')].map(e => e.textContent).join('\n');
   ok('фирменный красный #d6001c', /#d6001c/i.test(css));
   ok('состояния красного hover/pressed (#ff3335 / #ff0002)', /#ff3335/i.test(css) && /#ff0002/i.test(css));
@@ -270,15 +272,15 @@ const ok = (name, cond, extra = '') => {
   ok('тени с красным подтоном: 0 8px 16px #9c001326', tok('sh2') === '0 8px 16px #9c001326', String(tok('sh2')));
   ok('тени с красным подтоном: 0 12px 24px #9c001338', tok('sh3') === '0 12px 24px #9c001338', String(tok('sh3')));
   ok('старых сине-серых теней #7090b0 не осталось', !/#7090b0/i.test(css));
-  ok('easing hh cubic-bezier(.25,.1,.25,1)', /cubic-bezier\(\.25,\.1,\.25,1\)/.test(css));
+  ok('базовый easing cubic-bezier(.25,.1,.25,1)', /cubic-bezier\(\.25,\.1,\.25,1\)/.test(css));
   ok('easing leopard cubic-bezier(.35,.1,.1,1)', /cubic-bezier\(\.35,\.1,\.1,1\)/.test(css));
-  ok('шрифтовой стек начинается с «hh sans»', /"hh sans"/.test(css));
+  ok('шрифтовой стек начинается с системного Helvetica Neue', /--sans:"Helvetica Neue"/.test(css));
   ok('кнопки: radius 12px', /--r:12px/.test(css));
-  ok('нажатие кнопки scale(.96) — как в hh', /\.btn:active:not\(:disabled\)\{transform:scale\(\.96\)\}/.test(css));
+  ok('нажатие кнопки scale(.96)', /\.btn:active:not\(:disabled\)\{transform:scale\(\.96\)\}/.test(css));
   ok('есть prefers-reduced-motion', /prefers-reduced-motion/.test(css));
   ok('старых indigo-токенов не осталось', !/--brand:#4f46e5/.test(css));
 
-  console.log('\n13. КАРТОЧКА ЗАКАЗА (стиль вакансии hh)');
+  console.log('\n13. КАРТОЧКА ЗАКАЗА');
   const c0 = $('#orderList .ord');
   ok('карточка — семантический article', c0.tagName === 'ARTICLE', c0.tagName);
   ok('заголовок карточки доступен с клавиатуры отдельной кнопкой',
@@ -321,13 +323,13 @@ const ok = (name, cond, extra = '') => {
   ok('тень снимается наверху страницы', !$('.hdr').classList.contains('scrolled'));
 
   await sleep(1200);
-  ok('счётчик заказов досчитал (count-up)', norm($('#stOrders').textContent) === '12 497', $('#stOrders').textContent);
-  ok('счётчик мастеров досчитал (count-up)', norm($('#stMasters').textContent) === '38 200', $('#stMasters').textContent);
+  ok('счётчик примеров заказов досчитал (count-up)', norm($('#stOrders').textContent) === '17', $('#stOrders').textContent);
+  ok('счётчик демо-профилей досчитал (count-up)', norm($('#stMasters').textContent) === '8', $('#stMasters').textContent);
 
   console.log('\n15. ДОСТУПНОСТЬ НОВОЙ РАЗМЕТКИ');
   ok('каждая карточка заказа имеет отдельную кнопку-заголовок',
      $$('#orderList .ord').every(o => o.tagName === 'ARTICLE' && o.querySelector('button.ord-t')));
-  ok('у кнопок отклика есть текст', $$('.ord-act').every(b => b.textContent.trim() === 'Откликнуться'));
+  ok('у кнопок карточек есть понятный текст', $$('.ord-act').every(b => /^(Откликнуться|Управлять)$/.test(b.textContent.trim())));
   ok('нет карточек без заголовка', $$('#orderList .ord').every(o => o.querySelector('.ord-t').textContent.length > 5));
 
 
@@ -349,7 +351,7 @@ const ok = (name, cond, extra = '') => {
   ok('по кнопке заставка показывается снова', !$('#splash').classList.contains('gone') &&
      !$('#splash').classList.contains('out'));
   ok('скролл снова заблокирован', document.body.classList.contains('splash-on'));
-  ok('статус загрузки сброшен на первый', /Загружаем/.test($('#spTxt').textContent), $('#spTxt').textContent);
+  ok('статус загрузки сброшен на первый', /Готовим демо/.test($('#spTxt').textContent), $('#spTxt').textContent);
 
   // кнопки пропуска больше нет — заставка закрывается только по таймеру
   ok('после повторного показа скролл заблокирован', document.body.classList.contains('splash-on'));
@@ -433,9 +435,9 @@ const ok = (name, cond, extra = '') => {
      order.indexOf('prices') < order.indexOf('feed'), order.join(' → '));
   ok('форма постановки задачи на первом экране', !!$('#qForm') && !!$('#qTitle'));
   ok('в форме есть категория, город и бюджет', !!$('#qCat') && !!$('#qCity') && !!$('#qBudget'));
-  ok('в форме есть кнопка «Получить отклики»', /Получить отклики/.test($('#qForm').textContent));
-  ok('есть блок доверия из 4 гарантий', $$('.trust .tr').length === 4, String($$('.trust .tr').length));
-  ok('есть карточка «что будет дальше» из 3 шагов', $$('.hero-card .nx').length === 3, String($$('.hero-card .nx').length));
+  ok('в форме есть честная кнопка сохранения демо', /Сохранить в демо/.test($('#qForm').textContent));
+  ok('есть блок ограничений и принципов из 4 пунктов', $$('.trust .tr').length === 4, String($$('.trust .tr').length));
+  ok('есть карточка сценария демонстрации из 3 шагов', $$('.hero-card .nx').length === 3, String($$('.hero-card .nx').length));
   ok('в карточках категорий есть цена «от … ₽»', $$('#catGrid .cat-p').length === 10 &&
      /от \d[\d ]* ₽/.test($('#catGrid').textContent), $('#catGrid .cat-p') && $('#catGrid .cat-p').textContent);
   ok('у категорий есть популярные задачи', $$('#catGrid .cat-a').length === 10);
@@ -454,19 +456,22 @@ const ok = (name, cond, extra = '') => {
   ok('FAQ из 8 вопросов', $$('#faqList .fq').length === 8, String($$('#faqList .fq').length));
   ok('первый вопрос FAQ раскрыт', $('#faqList .fq').classList.contains('on'));
   ok('у кнопок FAQ есть aria-expanded', $$('#faqList .fq-q').every(b => b.hasAttribute('aria-expanded')));
-  ok('есть финальный призыв', !!$('#cta') && /Расскажите, что нужно сделать/.test($('#cta').textContent));
+  ok('есть финальный призыв', !!$('#cta') && /Проверьте сценарий/.test($('#cta').textContent));
   ok('в подвале три понятные колонки', $$('footer .fgrid h4').length === 3 &&
      /Заказчикам/.test($('footer .fgrid').textContent) && /Мастерам/.test($('footer .fgrid').textContent) &&
      /Помощь/.test($('footer .fgrid').textContent));
-  ok('липкий CTA для телефона в разметке', !!$('#stick') && /Разместить задачу/.test($('#stick').textContent));
+  ok('липкий CTA для телефона в разметке', !!$('#stick') && /Создать демо-задачу/.test($('#stick').textContent));
   ok('в шапке CTA — «Разместить задачу»', /Разместить задачу/.test($('.hdr .btn-p').textContent));
 
   // иконки нижней навигации: линейные SVG, наследуют цвет (белые на красном)
   const bns = $$('.bnav .bn');
   ok('в нижней навигации 5 пунктов', bns.length === 5, String(bns.length));
-  ok('подписи: Главная, Цены, Задача, Мастера, Мастерам',
-     bns.map(b => b.textContent.trim()).join(',') === 'Главная,Цены,Задача,Мастера,Мастерам',
-     bns.map(b => b.textContent.trim()).join(','));
+  ok('подписи: Главная, Заказы, Задача, Мастера, Кабинет',
+     bns.map(b => b.querySelector(':scope > span').textContent.trim()).join(',') === 'Главная,Заказы,Задача,Мастера,Кабинет',
+     bns.map(b => b.querySelector(':scope > span').textContent.trim()).join(','));
+  click($('.bn[data-tab="orders"]')); await sleep(60);
+  ok('клик переключает активную нижнюю вкладку', $('.bn[data-tab="orders"]').classList.contains('on') &&
+     $('.bn[data-tab="orders"]').getAttribute('aria-current') === 'page');
   ok('у каждого пункта SVG-иконка', bns.every(b => b.querySelector('i.bi svg')),
      String(bns.filter(b => b.querySelector('i.bi svg')).length));
   ok('иконки красятся через currentColor (значит белые на красном)',
@@ -572,10 +577,10 @@ const ok = (name, cond, extra = '') => {
   ok('спрайт не занимает места', /\.sprite\{position:absolute;width:0;height:0/.test(cssAll));
 }
 
-console.log('\n20. VER 1.2: МОБИЛЬНАЯ ВЕРСИЯ, СОГЛАСИЯ, АККАУНТ');
+console.log('\n20. VER 1.3: МОБИЛЬНАЯ ВЕРСИЯ, ПРАВО, ЛОКАЛЬНЫЙ АККАУНТ');
 {
   // --- версия и список изменений
-  ok('в подвале указана версия 1.2', $('#fVer').textContent === 'ver 1.2', $('#fVer').textContent);
+  ok('в подвале указана версия 1.3', $('#fVer').textContent === 'ver 1.3', $('#fVer').textContent);
   ok('список изменений отрисован', $$('#clList .cl li').length >= 6,
      String($$('#clList .cl li').length));
   ok('в списке есть заголовок ver 1.2', /ver 1\.2/.test($('#clList').textContent));
@@ -607,19 +612,19 @@ console.log('\n20. VER 1.2: МОБИЛЬНАЯ ВЕРСИЯ, СОГЛАСИЯ, �
   ok('баннер показывается сам', $('#cbar').classList.contains('on'));
   click($('#cAll')); await sleep(60);
   ok('после принятия баннер скрыт', !$('#cbar').classList.contains('on'));
-  ok('согласие записано с датой и версией',
-     JSON.parse(window.localStorage.getItem('zp-consent')).ver === '1.2' &&
+  ok('ознакомление записано с датой и версией',
+     JSON.parse(window.localStorage.getItem('zp-consent')).ver === '1.3' &&
      !!JSON.parse(window.localStorage.getItem('zp-consent')).at);
 
   // --- юридические документы
   ok('есть политика обработки ПДн', !!$('#ovlPolicy') && /152-ФЗ/.test($('#ovlPolicy').textContent));
-  ok('согласие оформлено отдельным документом',
-     /Это отдельный документ/.test($('#ovlConsent').textContent) &&
-     /нельзя объединять с офертой/i.test($('#ovlConsent').textContent));
+  ok('шаблон согласия оформлен отдельным документом и честно помечен',
+     /Незаполненный шаблон/.test($('#ovlConsent').textContent) &&
+     /оформляется отдельно/i.test($('#ovlConsent').textContent));
   ok('в документах отмечены незаполненные реквизиты', /\[ИНН\]/.test($('#ovlPolicy').textContent));
   ok('в политике есть пункт про локализацию', /Локализация/.test($('#ovlPolicy').textContent));
   ok('в политике есть пункт про cookie', /Cookie/.test($('#ovlPolicy').textContent));
-  ok('ссылки на документы в подвале', $$('footer [data-doc]').length === 2,
+  ok('ссылки на документы в подвале', $$('footer [data-doc]').length >= 4,
      String($$('footer [data-doc]').length));
   click($$('footer [data-doc="policy"]')[0]); await sleep(60);
   ok('политика открывается по ссылке из подвала', $('#ovlPolicy').classList.contains('on'));
@@ -656,7 +661,7 @@ console.log('\n20. VER 1.2: МОБИЛЬНАЯ ВЕРСИЯ, СОГЛАСИЯ, �
   $('#aPhone').dispatchEvent(new window.Event('input', { bubbles: true }));
   ok('номер приводится к маске +7', $('#aPhone').value === '+7 900 123-45-67', $('#aPhone').value);
   click($('#aSend')); await sleep(60);
-  ok('без согласия код не отправляется', /согласие/i.test($('#aErr').textContent));
+  ok('без подтверждения локального сохранения код не создаётся', /локальное сохранение/i.test($('#aErr').textContent));
   $('#aAgree').checked = true;
   $('#aPhone').value = '+7 900';
   $('#aPhone').dispatchEvent(new window.Event('input', { bubbles: true }));
@@ -668,8 +673,8 @@ console.log('\n20. VER 1.2: МОБИЛЬНАЯ ВЕРСИЯ, СОГЛАСИЯ, �
   ok('шаг ввода кода показан', $('#authStep2').style.display !== 'none');
   const code = $('#aDemoCode').textContent;
   ok('код — 4 цифры', /^\d{4}$/.test(code), code);
-  ok('демо-режим подписан честно', /Демо-режим/.test($('#aDemoBox').textContent) &&
-     /SMS-шлюза нет/.test($('#aDemoBox').textContent));
+  ok('демо-режим подписан честно', /SMS не отправлялась/.test($('#aDemoBox').textContent) &&
+     /сервера и шлюза нет/.test($('#aDemoBox').textContent));
   ok('есть таймер повторной отправки', /Повторная отправка через \d+ с/.test($('#aResend').textContent),
      $('#aResend').textContent);
   const cds = $$('#authStep2 .cd');
@@ -681,11 +686,96 @@ console.log('\n20. VER 1.2: МОБИЛЬНАЯ ВЕРСИЯ, СОГЛАСИЯ, �
   code.split('').forEach((c, i) => { cds[i].value = c; });
   click($('#aVerify')); await sleep(60);
   ok('аккаунт сохранён', !!JSON.parse(window.localStorage.getItem('zp-acc')));
-  ok('показан экран входа', /Вы вошли как/.test($('#accState').textContent));
-  ok('журнал согласий содержит auth',
+  ok('показан локальный демо-аккаунт', /Локальный демо-аккаунт/.test($('#accState').textContent));
+  ok('журнал подтверждений содержит auth',
      (JSON.parse(window.localStorage.getItem('zp-consent-log')) || []).some(x => x.where === 'auth'));
+
+  // --- полноценный локальный кабинет
+  ok('панель кабинета показана после входа', $('#cabinetPanel').style.display !== 'none');
+  ok('в кабинете 6 разделов', $$('#cabTabs [data-cab-tab]').length === 6,
+     String($$('#cabTabs [data-cab-tab]').length));
+  click($('[data-cab-tab="orders"]')); await sleep(60);
+  ok('раздел «Мои заявки» показывает сохранённые заявки', $$('#cabBody .app-card').length >= 3,
+     String($$('#cabBody .app-card').length));
+  ok('заявки переживают работу интерфейса в localStorage',
+     (JSON.parse(window.localStorage.getItem('zp-my-orders')) || []).length >= 3);
+  click($('[data-cab-tab="replies"]')); await sleep(60);
+  ok('раздел откликов показывает локальный отклик', $$('#cabBody .app-card').length >= 1 &&
+     /Не отправлялись на сервер/.test($('#cabBody').textContent));
+  click($('[data-cab-tab="favorites"]')); await sleep(60);
+  ok('избранный мастер показан с уникальным фото', $$('#cabBody .fav-card').length === 1 &&
+     /^assets\/avatars\//.test($('#cabBody .fav-card img').getAttribute('src')));
+  click($('[data-cab-tab="profile"]')); await sleep(60);
+  type($('#cabName'), 'Тестовый пользователь');
+  type($('#cabCity'), 'Казань');
+  click($('[data-cab-profile-save]')); await sleep(60);
+  ok('профиль сохраняется локально', JSON.parse(window.localStorage.getItem('zp-profile')).name === 'Тестовый пользователь');
+  click($('[data-cab-tab="privacy"]')); await sleep(60);
+  ok('в разделе данных есть экспорт и полное удаление', !!$('[data-cab-export]') && !!$('[data-cab-delete-all]'));
+  ok('в кабинете видны четыре правовых документа', $$('#cabBody [data-doc]').length === 4,
+     String($$('#cabBody [data-doc]').length));
+  ok('счётчик активности кабинета показан', $('#cabBadge').style.display === 'grid' && $('#cabBadge').textContent.trim() !== '');
+
   click($('#aOut')); await sleep(60);
-  ok('выход из аккаунта работает', JSON.parse(window.localStorage.getItem('zp-acc')) === null);
+  ok('выход из аккаунта работает', window.localStorage.getItem('zp-acc') === null);
+  ok('выход не удаляет заявки пользователя', (JSON.parse(window.localStorage.getItem('zp-my-orders')) || []).length >= 3);
+}
+
+console.log('\n21. VER 1.3: НАВИГАЦИЯ, ПОРТРЕТЫ, ПРАВОВАЯ ПРОЗРАЧНОСТЬ');
+{
+  const avatarDir = path.join(root, 'assets', 'avatars');
+  const avatarFiles = fs.readdirSync(avatarDir).filter(f => /\.jpg$/i.test(f)).sort();
+  ok('есть ровно 10 локальных портретов', avatarFiles.length === 10, avatarFiles.join(', '));
+  ok('все портреты непустые', avatarFiles.every(f => fs.statSync(path.join(avatarDir, f)).size > 5000));
+  ok('на странице используются 10 разных файлов без повторов', (() => {
+    const src = [...$$('#masterList .ava.photo img'), ...$$('#revList .rev-a.photo img')].map(i => i.getAttribute('src'));
+    return src.length === 10 && new Set(src).size === 10;
+  })());
+  ok('есть женские и мужские вымышленные профили',
+     avatarFiles.some(f => /marina|elena|olga/.test(f)) && avatarFiles.some(f => /artem|ildar|dmitry|denis/.test(f)));
+  ok('все изображения локальные', $$('img').every(i => !/^https?:/.test(i.getAttribute('src') || '')));
+
+  click($('[data-open="legal"]')); await sleep(60);
+  ok('правовой центр открывается', $('#ovlLegal').classList.contains('on'));
+  ok('правовой центр не обещает юридическую неуязвимость', /Нельзя гарантировать/.test($('#ovlLegal').textContent));
+  ok('правовой центр перечисляет ключевые законы',
+     /152-ФЗ/.test($('#ovlLegal').textContent) && /2300-1/.test($('#ovlLegal').textContent) &&
+     /54-ФЗ/.test($('#ovlLegal').textContent) && /38-ФЗ/.test($('#ovlLegal').textContent));
+  ok('боевые реквизиты явно не выдуманы', /\[ИНН\]/.test($('#ovlPolicy').textContent) && /не готов/.test($('#ovlPolicy').textContent));
+  ok('нет недоказуемых обещаний возврата и поддержки',
+     !/Вернём деньги|Паспорта проверены|Поддержка 24\/7/.test(document.body.textContent));
+  const legalClose = $('#ovlLegal [data-close]');
+  click(legalClose);
+  ok('при закрытии модалка получает плавное состояние closing', $('#ovlLegal').classList.contains('closing'));
+  await sleep(340);
+  ok('состояние closing снимается после анимации', !$('#ovlLegal').classList.contains('closing'));
+
+  click($('.bn[data-tab="cabinet"]')); await sleep(60);
+  ok('вкладка «Кабинет» открывает аккаунт и становится активной',
+     $('#ovlAuth').classList.contains('on') && $('.bn[data-tab="cabinet"]').classList.contains('on'));
+  ok('активна ровно одна нижняя вкладка', $$('.bnav .bn.on').length === 1, String($$('.bnav .bn.on').length));
+  click($('#ovlAuth [data-close]')); await sleep(340);
+
+  ok('инженерная карта правовой готовности добавлена в репозиторий',
+     fs.existsSync(path.join(root, 'LEGAL-READINESS-RU.md')) &&
+     /152-ФЗ/.test(fs.readFileSync(path.join(root, 'LEGAL-READINESS-RU.md'), 'utf8')));
+
+  // Проверяем восстановление локальных заявок в новом экземпляре страницы.
+  const savedOrders = window.localStorage.getItem('zp-my-orders');
+  const savedReplies = window.localStorage.getItem('zp-my-replies');
+  const vc4 = new VirtualConsole(); const errs4 = [];
+  vc4.on('jsdomError', e => errs4.push(String(e.detail || e.message)));
+  const dom4 = new JSDOM(html, {
+    runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://persist.test/', virtualConsole: vc4,
+    beforeParse(w) {
+      w.localStorage.setItem('zp-my-orders', savedOrders);
+      w.localStorage.setItem('zp-my-replies', savedReplies);
+    }
+  });
+  ok('локальные заявки восстанавливаются после перезагрузки',
+     [...dom4.window.document.querySelectorAll('#orderList .ord')].some(o => /Тестовый заказ|Повесить карниз/.test(o.textContent)));
+  ok('перезагрузка локального состояния не вызывает ошибок', errs4.length === 0, errs4.join(' | '));
+  dom4.window.close();
 }
 
 console.log('\n11. ОШИБКИ ЗА ВСЁ ВРЕМЯ ТЕСТА');

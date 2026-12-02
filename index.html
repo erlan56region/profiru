@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#d6001c">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="ЗаказПро — биржа заказов и мастеров для телефона и компьютера. Лента заказов, каталог исполнителей и гайд «Лиды без бюджета»: как с помощью ИИ находить клиентов бесплатно.">
+<meta name="description" content="ЗаказПро — интерактивная демонстрация интерфейса сервиса заказов и мастеров. Данные форм сохраняются только в браузере; реальных заказов, SMS и платежей нет.">
 <meta name="format-detection" content="telephone=no">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14,12 +14,12 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
-<title>ЗаказПро — заказы и мастера · Гайд «Лиды без бюджета»</title>
+<title>ЗаказПро — демо сервиса заказов и мастеров</title>
 <style>
 /* =========================================================================
    ЗаказПро — единый красный стиль, общий с заставкой.
-   Каркас (сетка, типографика, радиусы, тайминги) — из дизайн-системы hh.ru
-   «Magritte» v26.0.2: кнопки radius 12px, нажатие scale(.96),
+   Собственная система токенов интерфейса: сетка, типографика, радиусы,
+   кнопки radius 12px, нажатие scale(.96),
    easing cubic-bezier(.25,.1,.25,1) · 100/200/300/400 мс.
    Палитра — фирменный красный:
      #d6001c → hover #ff3335 → pressed #ff0002, глубокий #9c0013, яркий #ff3340
@@ -56,7 +56,7 @@
   --t1d:100ms; --t2d:200ms; --t3d:300ms; --t4d:400ms;
   --nav-h:0px; --stick-h:0px; --cookie-h:0px; --app-height:100vh;
   --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
-  --sans:"hh sans","Helvetica Neue",Helvetica,Arial,system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;
+  --sans:"Helvetica Neue",Helvetica,Arial,system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;
 }
 [data-theme="dark"]{
   --red:#ff5a5c; --red-hover:#ff7b7d; --red-pressed:#ff3335; --red-soft:#3a1a1e;
@@ -1063,6 +1063,184 @@ body.cookie-visible .stick{display:none!important}
   .mdl{max-height:calc(var(--app-height) - var(--sat))}
 }
 
+/* ---------- 36. ПЛАВНОСТЬ, НИЖНИЕ ВКЛАДКИ И ЛИЧНЫЙ КАБИНЕТ (ver 1.3) ---------- */
+:root{
+  --e-smooth:cubic-bezier(.22,1,.36,1);
+  --e-soft:cubic-bezier(.33,1,.68,1);
+  --motion-fast:180ms;
+  --motion-mid:320ms;
+  --motion-slow:520ms;
+}
+@keyframes smoothReveal{from{opacity:0;transform:translate3d(0,18px,0) scale(.992)}to{opacity:1;transform:none}}
+@keyframes modalFadeOut{from{opacity:1}to{opacity:0}}
+@keyframes modalOut{from{opacity:1;transform:none}to{opacity:0;transform:translate3d(0,14px,0) scale(.985)}}
+@keyframes sheetOut{from{opacity:1;transform:none}to{opacity:0;transform:translate3d(0,100%,0)}}
+@keyframes navRise{from{opacity:0;transform:translate3d(0,24px,0)}to{opacity:1;transform:none}}
+@keyframes tabIn{from{opacity:0;transform:translate3d(0,8px,0)}to{opacity:1;transform:none}}
+
+.rv-in{animation:smoothReveal var(--motion-slow) var(--e-smooth) both;
+  animation-delay:calc(var(--i,0)*52ms)}
+.btn,.iconbtn,.chip,.cat,.ord,.mst,.step,.rev,.tr,.mini,.stat,.srt,.pg,.bn{
+  transition-duration:var(--motion-mid);transition-timing-function:var(--e-smooth)}
+.ovl.on{animation:fadeIn var(--motion-mid) var(--e-soft) both}
+.mdl{animation:none;transform:translateZ(0);will-change:transform,opacity}
+.ovl.on .mdl{animation:popIn 420ms var(--e-smooth) both}
+.ovl.closing{display:flex;pointer-events:none;animation:modalFadeOut 260ms var(--e-soft) both}
+.ovl.closing .mdl{animation:modalOut 260ms var(--e-soft) both}
+
+/* Честное обозначение демонстрационного режима. */
+.demo-bar{background:var(--surface);border-bottom:1px solid var(--line);color:var(--t2);font-size:13px}
+.demo-bar-in{min-height:42px;display:flex;align-items:center;justify-content:center;gap:8px;padding-top:8px;padding-bottom:8px;text-align:center}
+.demo-bar b{color:var(--t1)}
+.demo-bar button{color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+
+/* Фотографии аккаунтов — все локальные, без внешних трекеров. */
+.ava.photo,.rev-a.photo{overflow:hidden;background:var(--surface-3);color:transparent}
+.ava.photo img,.rev-a.photo img,.cab-avatar img,.hdr-avatar{width:100%;height:100%;display:block;object-fit:cover}
+.ava.photo img{border-radius:inherit}
+.hdr-avatar{border-radius:10px;box-shadow:0 0 0 2px #ffffff8c;object-fit:cover}
+.iconbtn.has-account{padding:4px}
+.iconbtn.has-account::after{content:"";position:absolute;right:3px;bottom:3px;width:9px;height:9px;border-radius:50%;background:var(--pos);border:2px solid #fff}
+
+/* Нижний статус-бар: вкладка видна сразу и объявляется скринридеру. */
+.bnav{will-change:transform;animation:navRise 520ms var(--e-smooth) both}
+.bnav-in{position:relative}
+.bn{position:relative;min-width:0;isolation:isolate}
+.bn>span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bn::before{content:"";position:absolute;left:50%;top:2px;width:18px;height:3px;border-radius:99px;
+  background:#fff;opacity:0;transform:translateX(-50%) scaleX(.3);transition:opacity var(--motion-mid) var(--e-smooth),transform var(--motion-mid) var(--e-smooth)}
+.bn.on{color:var(--red);background:#fff;box-shadow:0 7px 20px #65000d4d;transform:translateY(-3px)}
+.bn.on::before{opacity:1;transform:translateX(-50%) scaleX(1);background:var(--red)}
+.bn.on i{transform:translateY(-1px) scale(1.12)}
+.bn-main i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#ffffff1f}
+.bn-main.on i{background:var(--red-soft)}
+.bn-badge{position:absolute;top:3px;left:calc(50% + 8px);min-width:17px;height:17px;padding:0 4px;border-radius:9px;
+  display:none;place-items:center;background:#fff;color:var(--red);font-size:9px;line-height:1;font-weight:800;box-shadow:0 2px 7px #65000d4d}
+.bn-badge.show{display:grid}
+.bn.on .bn-badge{background:var(--red);color:#fff}
+
+/* Кабинет. */
+.mdl-account{max-width:920px}
+.mdl-title-sub{font-size:12.5px;color:var(--t2);margin:3px 0 0}
+.cab-user{display:flex;align-items:center;gap:14px;padding:16px;border-radius:18px;background:linear-gradient(135deg,var(--red-soft),var(--surface));
+  box-shadow:inset 0 0 0 1px var(--line);margin-bottom:16px}
+.cab-avatar{width:64px;height:64px;border-radius:18px;overflow:hidden;flex:none;background:var(--surface-3);box-shadow:var(--sh1)}
+.cab-user-main{min-width:0;flex:1}
+.cab-user-main b{display:block;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cab-user-main span{display:block;color:var(--t2);font-size:13px;margin-top:2px}
+.cab-user .btn{flex:none}
+.cab-tabs{display:flex;gap:7px;overflow-x:auto;padding:3px 2px 10px;margin:0 -2px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.cab-tabs::-webkit-scrollbar{display:none}
+.cab-tab{min-height:42px;padding:9px 14px;border-radius:99px;background:var(--bg);color:var(--t2);font-weight:650;white-space:nowrap;
+  transition:background-color var(--motion-mid) var(--e-smooth),color var(--motion-mid) var(--e-smooth),transform var(--motion-fast) var(--e-smooth)}
+.cab-tab.on{background:var(--red);color:#fff;box-shadow:var(--sh1)}
+.cab-tab:active{transform:scale(.96)}
+.cab-body{min-height:260px}
+.cab-panel{animation:tabIn 360ms var(--e-smooth) both}
+.cab-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.cab-kpi{padding:15px;border-radius:14px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line);text-align:left}
+.cab-kpi b{display:block;font-size:24px;line-height:1;color:var(--red);margin-bottom:6px}
+.cab-kpi span{font-size:12.5px;color:var(--t2)}
+.cab-section-h{display:flex;align-items:center;gap:10px;margin:18px 0 10px}
+.cab-section-h h4{font-size:16px}
+.cab-section-h .sp{flex:1}
+.cab-list{display:grid;gap:9px}
+.cab-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 15px;border-radius:14px;
+  background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line);transition:transform var(--motion-mid) var(--e-smooth),box-shadow var(--motion-mid) var(--e-smooth)}
+.cab-card:hover{transform:translateY(-2px);box-shadow:var(--sh1)}
+.cab-card b{display:block;font-size:14.5px;line-height:1.35;margin-bottom:4px}
+.cab-card-meta{font-size:12.7px;color:var(--t2)}
+.cab-card-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.cab-status{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:99px;font-size:11.5px;font-weight:700;background:var(--pos-soft);color:var(--pos)}
+.cab-status.pause{background:var(--warn-soft);color:var(--warn)}
+.cab-empty{padding:28px 18px;border-radius:14px;background:var(--surface-2);color:var(--t2);text-align:center;box-shadow:inset 0 0 0 1px var(--line)}
+.cab-empty b{display:block;color:var(--t1);font-size:16px;margin-bottom:5px}
+.cab-profile{display:grid;grid-template-columns:180px 1fr;gap:20px;align-items:start}
+.cab-photo-box{text-align:center}
+.cab-photo-box .cab-avatar{width:112px;height:112px;margin:0 auto 11px;border-radius:28px}
+.cab-photo-actions{display:grid;gap:7px}
+.avatar-choices{display:flex;justify-content:center;gap:8px;margin:10px 0}
+.avatar-choice{width:46px;height:46px;padding:2px;border-radius:13px;background:var(--surface);box-shadow:0 0 0 1px var(--line);overflow:hidden}
+.avatar-choice img{width:100%;height:100%;object-fit:cover;border-radius:10px}
+.avatar-choice.on{box-shadow:0 0 0 2px var(--red)}
+.cab-privacy{display:grid;gap:10px}
+.cab-privacy-row{display:flex;align-items:center;gap:12px;padding:14px;border-radius:14px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line)}
+.cab-privacy-row>div{min-width:0;flex:1}
+.cab-privacy-row b{display:block;font-size:14px;margin-bottom:2px}
+.cab-privacy-row span{display:block;font-size:12.5px;color:var(--t2)}
+
+/* Правовой центр: шаблоны не маскируются под готовые документы. */
+.legal-hero{padding:16px 18px;border-radius:16px;background:var(--warn-soft);box-shadow:inset 0 0 0 1px #d7800940;margin-bottom:16px}
+.legal-hero b{display:block;color:var(--t1);font-size:16px;margin-bottom:5px}
+.legal-hero p{margin:0;color:var(--t2);font-size:13.5px}
+.legal-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.legal-card{padding:15px;border-radius:14px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line)}
+.legal-card h4{font-size:14.5px;margin-bottom:8px}
+.legal-list{list-style:none;padding:0;margin:0;display:grid;gap:7px}
+.legal-list li{display:flex;align-items:flex-start;gap:8px;font-size:13px;color:var(--t2);margin:0}
+.legal-mark{width:19px;height:19px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:11px;font-weight:800;background:var(--pos-soft);color:var(--pos)}
+.legal-mark.todo{background:var(--warn-soft);color:var(--warn)}
+.legal-docs{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.legal-note{font-size:12.5px;color:var(--t3);line-height:1.55;margin-top:12px}
+.demo-disclosure{padding:12px 14px;border-radius:12px;background:#ffffff14;box-shadow:inset 0 0 0 1px #ffffff2b;color:#ffffffe0;font-size:12.7px;line-height:1.5;margin-top:16px}
+.footer-legal{display:flex;gap:7px 12px;flex-wrap:wrap;align-items:center}
+.footer-legal a,.footer-legal button{color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:2px}
+
+@media (max-width:880px){
+  .ovl.on .mdl{animation:sheetUp 460ms var(--e-smooth) both}
+  .ovl.closing .mdl{animation:sheetOut 280ms var(--e-soft) both}
+  .cab-tabs{margin-left:-3px;margin-right:-3px}
+}
+@media (max-width:600px){
+  .demo-bar-in{justify-content:flex-start;text-align:left;font-size:12px}
+  .demo-bar-in span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .cab-user{align-items:flex-start;flex-wrap:wrap}
+  .cab-user .btn{width:100%}
+  .cab-kpis{grid-template-columns:1fr 1fr}
+  .cab-kpi:last-child{grid-column:1/-1}
+  .cab-card{grid-template-columns:1fr}
+  .cab-card-actions{justify-content:flex-start}
+  .cab-profile{grid-template-columns:1fr}
+  .legal-grid{grid-template-columns:1fr}
+  .cab-privacy-row{align-items:flex-start;flex-wrap:wrap}
+  .cab-privacy-row .btn{width:100%}
+}
+@media (max-width:380px){
+  .bn{font-size:10px;padding-left:1px;padding-right:1px}
+  .cab-kpis{grid-template-columns:1fr}
+  .cab-kpi:last-child{grid-column:auto}
+}
+/* Детали рабочих экранов кабинета ver 1.3. */
+.cab-body>*{animation:tabIn 360ms var(--e-smooth) both}
+.acc-on .btn{margin-left:auto}
+.cab-head{display:flex;align-items:center;gap:14px;padding:16px;border-radius:18px;background:linear-gradient(135deg,var(--red-soft),var(--surface));box-shadow:inset 0 0 0 1px var(--line);margin-bottom:14px}
+.acc-avatar{width:68px;height:68px;border-radius:20px;display:grid;place-items:center;overflow:hidden;flex:none;background:linear-gradient(135deg,var(--red),var(--red-deep));color:#fff;font-size:21px;font-weight:800;box-shadow:var(--sh1)}
+.acc-avatar.large{width:108px;height:108px;border-radius:28px;font-size:28px}
+.acc-avatar img{width:100%;height:100%;display:block;object-fit:cover}
+.cab-head-main{min-width:0;flex:1}.cab-head-main h4{font-size:18px;margin:0 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cab-head-main p{font-size:13px;color:var(--t2);margin:0 0 7px}
+.local-pill{display:inline-flex;padding:4px 8px;border-radius:99px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);color:var(--t2);font-size:11px;font-weight:700}
+.cab-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:14px}.cab-stats button{padding:14px;border-radius:14px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line);text-align:left;transition:transform var(--motion-mid) var(--e-smooth),box-shadow var(--motion-mid) var(--e-smooth)}
+.cab-stats button:hover{transform:translateY(-2px);box-shadow:var(--sh1)}.cab-stats b{display:block;font-size:24px;line-height:1;color:var(--red);margin-bottom:5px}.cab-stats span{font-size:12px;color:var(--t2)}
+.demo-disclosure.compact{margin:0 0 16px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line);color:var(--t2)}.demo-disclosure.compact b{color:var(--t1)}
+.cab-section-title{display:flex;align-items:center;gap:12px;margin:18px 0 10px}.cab-section-title>div{min-width:0}.cab-section-title h4{font-size:16px;margin:0}.cab-section-title p{font-size:12.5px;color:var(--t2);margin:2px 0 0}.cab-section-title>button{margin-left:auto;color:var(--accent);font-size:13px;font-weight:700}
+.activity-list{display:grid;gap:1px;border-radius:14px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}.activity-list>div{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--surface-2)}.activity-list span{min-width:0;flex:1}.activity-list b,.activity-list small{display:block}.activity-list b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.activity-list small,.activity-list time{font-size:11.8px;color:var(--t2)}.activity-list time{white-space:nowrap}
+.empty-state{padding:34px 20px;border-radius:16px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line);text-align:center}.empty-state b{font-size:16px}.empty-state p{max-width:520px;margin:6px auto 14px;color:var(--t2);font-size:13.5px;line-height:1.55}
+.app-list{display:grid;gap:10px}.app-card{padding:15px;border-radius:15px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line);transition:transform var(--motion-mid) var(--e-smooth),box-shadow var(--motion-mid) var(--e-smooth)}.app-card:hover{transform:translateY(-2px);box-shadow:var(--sh1)}
+.app-card-top{display:flex;align-items:flex-start;gap:12px}.app-card-top>div{min-width:0;flex:1}.app-card-top h4{font-size:15px;margin:7px 0 3px}.app-card-top p,.app-card-top time{font-size:12px;color:var(--t2);margin:0}.app-card-top time{white-space:nowrap}.app-desc{font-size:13.5px;color:var(--t2);line-height:1.5;margin:10px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.status{display:inline-flex;padding:4px 8px;border-radius:99px;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.02em}.status.active{background:var(--pos-soft);color:var(--pos)}.status.done{background:var(--accent-soft);color:var(--accent)}.status.cancelled{background:var(--surface-3);color:var(--t2)}
+.app-meta{display:flex;gap:8px 16px;flex-wrap:wrap;font-size:11.8px;color:var(--t2);padding-top:9px;border-top:1px solid var(--line)}.app-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}.btn.danger{color:var(--red);border-color:#d6001c55}.btn.danger:hover{background:var(--red-soft)}
+.fav-list{display:grid;gap:9px}.fav-card{display:grid;grid-template-columns:54px minmax(0,1fr) auto auto;align-items:center;gap:11px;padding:12px;border-radius:15px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line)}.fav-card img{width:54px;height:54px;border-radius:15px;object-fit:cover}.fav-card h4{font-size:14px;margin:0 0 3px}.fav-card p{font-size:12px;color:var(--t2);margin:0}.fav-card .iconbtn{width:36px;height:36px;min-width:36px;color:var(--t2)}
+.profile-edit{display:grid;gap:17px}.profile-photo-edit{display:flex;align-items:center;gap:17px;padding:16px;border-radius:16px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line)}.profile-photo-edit>div{display:flex;align-items:flex-start;flex-direction:column;gap:7px}.profile-photo-edit small{color:var(--t2);font-size:11.8px}.link-btn{color:var(--accent);font-size:12.5px;font-weight:700;text-decoration:underline}.profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.profile-grid .fg{margin:0}.profile-grid .sel{width:100%}
+.privacy-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:12px}.privacy-summary>div{padding:14px;border-radius:14px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line)}.privacy-summary b,.privacy-summary span{display:block}.privacy-summary b{font-size:21px;color:var(--red)}.privacy-summary span{font-size:11.8px;color:var(--t2);margin-top:4px}.privacy-card{padding:15px;border-radius:15px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line);margin-bottom:10px}.privacy-card h4{font-size:15px;margin:0 0 7px}.privacy-card p{font-size:13px;line-height:1.55;color:var(--t2);margin:0}.pd code{padding:2px 5px;border-radius:5px;background:var(--surface-3);color:var(--t1)}
+
+@media (max-width:600px){
+  .cab-head{align-items:flex-start}.acc-avatar{width:58px;height:58px;border-radius:17px}.cab-stats,.privacy-summary{grid-template-columns:repeat(3,minmax(0,1fr))}.cab-stats button,.privacy-summary>div{padding:11px 9px}.cab-stats b,.privacy-summary b{font-size:20px}.app-card-top{flex-wrap:wrap}.app-card-top time{width:100%}.fav-card{grid-template-columns:48px minmax(0,1fr) auto}.fav-card img{width:48px;height:48px}.fav-card>.btn{grid-column:2/3}.fav-card>.iconbtn{grid-column:3;grid-row:1}.profile-photo-edit{align-items:flex-start}.acc-avatar.large{width:84px;height:84px;border-radius:22px}.profile-grid{grid-template-columns:1fr}
+}
+@media (max-width:380px){.cab-stats,.privacy-summary{grid-template-columns:1fr}.cab-stats button,.privacy-summary>div{text-align:center}.cab-head{flex-direction:column}.profile-photo-edit{flex-direction:column}.activity-list>div{align-items:flex-start;flex-wrap:wrap}.activity-list time{width:100%}}
+@media (prefers-reduced-motion:reduce){
+  .ovl.closing,.ovl.closing .mdl,.bnav,.cab-panel,.cab-body>*{animation:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -1077,7 +1255,7 @@ body.cookie-visible .stick{display:none!important}
     <div class="sp-tag">Заказы и специалисты в вашем городе</div>
     <div class="sp-line" aria-hidden="true"><i></i></div>
     <div class="sp-row">
-      <span class="sp-txt" id="spTxt">Загружаем 12 480 заказов…</span>
+      <span class="sp-txt" id="spTxt">Готовим демо-каталог…</span>
       <span class="sp-pct num" id="spPct">0%</span>
     </div>
   </div>
@@ -1090,7 +1268,7 @@ body.cookie-visible .stick{display:none!important}
   if(!sp)return;
   var txt=document.getElementById('spTxt'),
       pctEl=document.getElementById('spPct'),
-      MSG=['Загружаем 12 480 заказов…','Проверяем 38 200 мастеров…','Считаем бюджеты…','Почти готово…'],
+      MSG=['Готовим демо-каталог…','Загружаем вымышленные профили…','Восстанавливаем локальный кабинет…','Почти готово…'],
       DUR=5000,left=DUR,t0=null,timer=null,pctT=null,lastIdx=-1,done=false;
 
   function elapsed(){return (DUR-left)+(t0?Date.now()-t0:0);}
@@ -1179,23 +1357,30 @@ body.cookie-visible .stick{display:none!important}
   </div>
 </header>
 
+<div class="demo-bar" role="note" aria-label="Статус демонстрационной версии">
+  <div class="wrap demo-bar-in">
+    <span><b>Демо-версия.</b> Заказы, телефон и фото профиля остаются только в этом браузере; оплаты и настоящей отправки SMS нет.</span>
+    <button type="button" data-open="legal">Правовой статус</button>
+  </div>
+</div>
+
 <main id="top">
 <!-- ============ ГЕРОЙ ============ -->
 <div class="hero">
   <div class="wrap hero-in">
     <div class="hero-top">
       <div>
-        <span class="pill"><i></i> Свободных мастеров рядом: <b id="nearCount">128</b></span>
-        <h1>Опишите задачу —<br>мастера откликнутся<br>за 4 минуты</h1>
-        <p class="lead">Размещение бесплатное. Вы выбираете исполнителя по отзывам и цене,
-          <b>платите только после работы</b>. Не понравится — вернём деньги.</p>
+        <span class="pill"><i></i> В макете доступно профилей: <b id="nearCount">8</b></span>
+        <h1>Опишите задачу —<br>она появится<br>в вашем кабинете</h1>
+        <p class="lead">Проверьте сценарий размещения, сравнения профилей и откликов.
+          <b>Всё сохраняется только на устройстве</b>: настоящих мастеров, сделок и платежей в демо нет.</p>
 
         <form class="qform" id="qForm" novalidate>
           <div class="qf-main">
             <label class="sr" for="qTitle">Что нужно сделать</label>
             <input id="qTitle" type="text" maxlength="90" autocomplete="off" enterkeyhint="send"
                    placeholder="Что нужно сделать? Например: собрать кухонный гарнитур">
-            <button class="btn btn-p" type="submit">Получить отклики</button>
+            <button class="btn btn-p" type="submit">Сохранить в демо</button>
           </div>
           <div class="qf-row">
             <div class="qf-f"><label for="qCat">Категория</label><select id="qCat"></select></div>
@@ -1206,46 +1391,46 @@ body.cookie-visible .stick{display:none!important}
               <select id="qBudget"><option value="">Обсудим</option><option>до 3 000 ₽</option>
                 <option>3 000 – 10 000 ₽</option><option>10 000 – 30 000 ₽</option><option>больше 30 000 ₽</option></select></div>
           </div>
-          <label class="agree" for="qAgree"><input type="checkbox" id="qAgree"><span>Даю согласие на обработку моих персональных данных в соответствии с <a href="#" data-doc="consent">Согласием на обработку персональных данных</a>. Прочитал(а) <a href="#" data-doc="policy">Политику обработки персональных данных</a>.</span></label>
+          <label class="agree" for="qAgree"><input type="checkbox" id="qAgree"><span>Понимаю, что это демо, и разрешаю сохранить введённую задачу только в этом браузере. Ознакомился(ась) с <a href="#" data-doc="cookies">описанием локального хранения</a>. <a href="#" data-doc="consent">Шаблон согласия для будущего запуска</a> не является заполненным документом.</span></label>
           <div class="qf-err" id="qErr">Опишите задачу — минимум 8 символов</div>
-          <div class="qf-err" id="qAgreeErr">Отметьте согласие на обработку персональных данных</div>
+          <div class="qf-err" id="qAgreeErr">Подтвердите локальное сохранение демо-задачи</div>
         </form>
 
         <div class="qf-note">Уже есть аккаунт? <a href="#feed">Смотреть заказы</a> ·
           <span class="qf-alt">или <button type="button" id="qPro">я мастер, ищу заказы</button></span></div>
         <div class="chips" id="heroChips"></div>
       </div>
-      <aside class="hero-card rv" aria-label="Что будет дальше">
-        <h3><i style="width:7px;height:7px;border-radius:50%;background:var(--red);display:block;animation:pulse 1.9s var(--e) infinite"></i> Что будет дальше</h3>
+      <aside class="hero-card rv" aria-label="Сценарий демонстрации">
+        <h3><i style="width:7px;height:7px;border-radius:50%;background:var(--red);display:block;animation:pulse 1.9s var(--e) infinite"></i> Что можно проверить</h3>
         <div class="next">
-          <div class="nx"><span class="nx-n">1</span><div><b>Отклики за 4 минуты</b>
-            <span>Пишут мастера, готовые взяться прямо сейчас</span></div></div>
-          <div class="nx"><span class="nx-n">2</span><div><b>Выбираете вы</b>
-            <span>Смотрите рейтинг, отзывы и цену. Контакты — после вашего выбора</span></div></div>
-          <div class="nx"><span class="nx-n">3</span><div><b>Оплата после работы</b>
-            <span>Деньги переводите мастеру напрямую, когда результат принят</span></div></div>
+          <div class="nx"><span class="nx-n">1</span><div><b>Создать демо-заявку</b>
+            <span>Она появится в ленте и личном кабинете этого браузера</span></div></div>
+          <div class="nx"><span class="nx-n">2</span><div><b>Сравнить макеты профилей</b>
+            <span>Цены, рейтинги и отзывы вымышлены для проверки интерфейса</span></div></div>
+          <div class="nx"><span class="nx-n">3</span><div><b>Управлять данными</b>
+            <span>Экспортируйте или полностью удалите локальные записи</span></div></div>
         </div>
         <div class="hc-live">
-          <h3 style="margin-top:18px">Сейчас ищут мастера</h3>
+          <h3 style="margin-top:18px">Примеры задач в макете</h3>
           <div id="heroFeed"></div>
         </div>
       </aside>
     </div>
-    <div class="trust" role="list" aria-label="Гарантии">
-      <div class="tr" role="listitem"><span class="tr-i"><svg class="vi" aria-hidden="true"><use href="#i-shield"/></svg></span><div><b>Паспорта проверены</b>
-        <span>Каждый мастер проходит проверку документов</span></div></div>
-      <div class="tr" role="listitem"><span class="tr-i"><svg class="vi" aria-hidden="true"><use href="#i-card"/></svg></span><div><b>Оплата после работы</b>
-        <span>Никаких предоплат незнакомым людям</span></div></div>
-      <div class="tr" role="listitem"><span class="tr-i"><svg class="vi" aria-hidden="true"><use href="#i-refund"/></svg></span><div><b>Вернём деньги</b>
-        <span>Если работа не принята — разберём спор за 24 часа</span></div></div>
-      <div class="tr" role="listitem"><span class="tr-i"><svg class="vi" aria-hidden="true"><use href="#i-chat"/></svg></span><div><b>Поддержка 24/7</b>
-        <span>Живой человек, а не бот</span></div></div>
+    <div class="trust" role="list" aria-label="Ограничения и принципы демонстрации">
+      <div class="tr" role="listitem"><span class="tr-i"><svg class="vi" aria-hidden="true"><use href="#i-shield"/></svg></span><div><b>Статус профиля</b>
+        <span>В рабочей версии отметка выдаётся только после проверки документов</span></div></div>
+      <div class="tr" role="listitem"><span class="tr-i"><svg class="vi" aria-hidden="true"><use href="#i-card"/></svg></span><div><b>Оплата напрямую</b>
+        <span>Сайт не принимает платежи и не просит переводить деньги платформе</span></div></div>
+      <div class="tr" role="listitem"><span class="tr-i"><svg class="vi" aria-hidden="true"><use href="#i-refund"/></svg></span><div><b>Локальная история</b>
+        <span>Созданные заявки и отклики видны в кабинете этого браузера</span></div></div>
+      <div class="tr" role="listitem"><span class="tr-i"><svg class="vi" aria-hidden="true"><use href="#i-chat"/></svg></span><div><b>Правовая готовность</b>
+        <span>Ограничения демо и шаги до запуска собраны в правовом центре</span></div></div>
     </div>
     <div class="stats">
-      <div class="stat rv" style="--i:0"><b id="stOrders" class="num">12 480</b><span>задач выполнено</span></div>
-      <div class="stat rv" style="--i:1"><b id="stMasters" class="num">38 200</b><span>проверенных мастеров</span></div>
-      <div class="stat rv" style="--i:2"><b class="num">4.9</b><span>средняя оценка</span></div>
-      <div class="stat rv" style="--i:3"><b class="num">0 ₽</b><span>комиссия для заказчика</span></div>
+      <div class="stat rv" style="--i:0"><b id="stOrders" class="num">24</b><span>примеров задач</span></div>
+      <div class="stat rv" style="--i:1"><b id="stMasters" class="num">8</b><span>вымышленных профилей</span></div>
+      <div class="stat rv" style="--i:2"><b class="num">100%</b><span>данных остаётся локально</span></div>
+      <div class="stat rv" style="--i:3"><b class="num">0 ₽</b><span>платежей в демо</span></div>
     </div>
   </div>
 </div>
@@ -1254,9 +1439,9 @@ body.cookie-visible .stick{display:none!important}
 <section class="sec" id="prices">
   <div class="wrap">
     <div class="sec-h">
-      <div><h2>Сколько это стоит</h2>
-        <p>Цены — медиана по выполненным заказам за месяц. Точную стоимость мастер назовёт в отклике:
-           она зависит от объёма и материалов.</p></div>
+      <div><h2>Как может выглядеть каталог цен</h2>
+        <p>Все суммы ниже — вымышленные примеры для макета и не являются статистикой, офертой или рекомендацией.
+           В рабочем сервисе цену и объём стороны должны согласовать до начала работ.</p></div>
       <div class="sp"></div>
       <button class="btn btn-o btn-sm" data-open="newOrder">Разместить задачу</button>
     </div>
@@ -1268,26 +1453,27 @@ body.cookie-visible .stick{display:none!important}
 <section class="sec" id="how" style="padding-top:0">
   <div class="wrap">
     <div class="sec-h"><div><h2>Как это работает</h2>
-      <p>Три шага и никакого «оплатите доступ к контактам». Размещение задачи бесплатное всегда.</p></div></div>
+      <p>Три шага демонстрируют предполагаемый пользовательский путь. В этой версии контакты и задачи никому не передаются.</p></div></div>
     <div class="steps" style="margin-top:16px">
       <div class="step rv" style="--i:0"><div class="ic"><svg class="vi" aria-hidden="true"><use href="#i-note"/></svg></div><h3>Опишите задачу</h3>
-        <p>Что нужно, когда и за сколько. Одна минута — можно с телефона, прямо на улице.</p></div>
-      <div class="step rv" style="--i:1"><div class="ic"><svg class="vi" aria-hidden="true"><use href="#i-inbox"/></svg></div><h3>Получите отклики</h3>
-        <p>Мастера пишут первыми. Смотрите рейтинг, отзывы, портфолио и цену — выбираете вы.</p></div>
-      <div class="step rv" style="--i:2"><div class="ic"><svg class="vi" aria-hidden="true"><use href="#i-handshake"/></svg></div><h3>Договоритесь в чате</h3>
-        <p>Уточните детали и зафиксируйте цену. Контакты открываются после вашего выбора.</p></div>
-      <div class="step rv" style="--i:3"><div class="ic"><svg class="vi" aria-hidden="true"><use href="#i-okcirc"/></svg></div><h3>Оплатите после работы</h3>
-        <p>Деньги — напрямую мастеру, когда результат принят. Не приняли — разбираем спор.</p></div>
+        <p>Укажите объём, срок и бюджет. Демо сохранит запись локально и покажет её в кабинете.</p></div>
+      <div class="step rv" style="--i:1"><div class="ic"><svg class="vi" aria-hidden="true"><use href="#i-inbox"/></svg></div><h3>Изучите примеры</h3>
+        <p>Сравните вымышленные рейтинги, отзывы и цены. Реальные исполнители не получают задачу.</p></div>
+      <div class="step rv" style="--i:2"><div class="ic"><svg class="vi" aria-hidden="true"><use href="#i-handshake"/></svg></div><h3>Проверьте кабинет</h3>
+        <p>Меняйте статусы, храните избранное, экспортируйте или удаляйте данные устройства.</p></div>
+      <div class="step rv" style="--i:3"><div class="ic"><svg class="vi" aria-hidden="true"><use href="#i-okcirc"/></svg></div><h3>Оцените модель</h3>
+        <p>Для реального сервиса потребуются договоры, поддержка, проверка профилей и безопасная инфраструктура.</p></div>
     </div>
     <div class="objections">
       <div class="ob"><b>А если мастер не приедет?</b>
-        <p>Отзыв и рейтинг испорчены навсегда — это его главный актив. А вы бесплатно переоткроете задачу:
-           мы позовём других исполнителей.</p></div>
-      <div class="ob"><b>Почему бесплатно?</b>
-        <p>С заказчика комиссию не берём совсем. Мастера платят за продвинутые инструменты поиска клиентов —
-           лента заказов для них тоже бесплатна.</p></div>
+        <p>Не переводите предоплату незнакомому исполнителю, сохраняйте договорённости и отмените выбор.
+           В рабочей версии понадобится прозрачный порядок жалоб и повторной публикации задачи.</p></div>
+      <div class="ob"><b>Почему демо бесплатно?</b>
+        <p>В этой версии нет тарифов, комиссий и платежей. До запуска любой платный функционал должен быть
+           описан в оферте с полной ценой и правилами возврата.</p></div>
       <div class="ob"><b>Не хочу давать телефон</b>
-        <p>И не надо: вся переписка — во внутреннем чате. Телефон открывается только тому, кого вы выбрали.</p></div>
+        <p>В демо номер нужен только для локальной имитации входа и остаётся в браузере.
+           Реальной переписки, передачи контакта и SMS-отправки нет.</p></div>
     </div>
   </div>
 </section>
@@ -1295,11 +1481,11 @@ body.cookie-visible .stick{display:none!important}
 <!-- ============ ОТЗЫВЫ ============ -->
 <section class="sec" id="reviews" style="padding-top:0">
   <div class="wrap">
-    <div class="sec-h"><div><h2>Отзывы заказчиков</h2>
-      <p>Только по завершённым заказам — оставить отзыв заранее нельзя.</p></div>
+    <div class="sec-h"><div><h2>Как могут выглядеть отзывы</h2>
+      <p>Вымышленные примеры для демонстрации интерфейса; это не отзывы реальных клиентов.</p></div>
       <div class="sp"></div>
       <div class="rate-big"><b class="num">4.9</b><span class="stars"><svg class="vi" aria-hidden="true"><use href="#i-star"/></svg><svg class="vi" aria-hidden="true"><use href="#i-star"/></svg><svg class="vi" aria-hidden="true"><use href="#i-star"/></svg><svg class="vi" aria-hidden="true"><use href="#i-star"/></svg><svg class="vi" aria-hidden="true"><use href="#i-star"/></svg></span>
-        <span class="rb-t">по 21 480 отзывам</span></div>
+        <span class="rb-t">пример отображения</span></div>
     </div>
     <div class="revs" id="revList"></div>
   </div>
@@ -1309,14 +1495,14 @@ body.cookie-visible .stick{display:none!important}
 <section class="band" id="pros">
   <div class="wrap band-in">
     <span class="pill" style="background:var(--glass);color:#fff">Мастерам и малому бизнесу</span>
-    <h2>Берите заказы и находите клиентов бесплатно</h2>
-    <p>Комиссии с исполнителя нет. Ниже — живая лента заказов, каталог для сравнения
-       и бесплатный гайд «Лиды без бюджета» с ИИ-квалификатором: он находит клиентов
-       в Телеграме, на маркетплейсах и форумах без бюджета на рекламу.</p>
+    <h2>Проверьте интерфейс исполнителя</h2>
+    <p>Ниже — автоматически обновляемая демо-лента, вымышленные профили и учебный гайд
+       «Лиды без бюджета». Локальный ИИ-квалификатор работает по простым правилам в браузере
+       и не отправляет вставленный текст внешней модели.</p>
     <div class="band-nums">
-      <div><b class="num">12 480</b><span>заказов в ленте</span></div>
-      <div><b class="num">0 ₽</b><span>комиссия</span></div>
-      <div><b class="num">4 мин</b><span>средний отклик</span></div>
+      <div><b class="num">24</b><span>стартовых примера</span></div>
+      <div><b class="num">0 ₽</b><span>платежей</span></div>
+      <div><b class="num">25 с</b><span>цикл имитации</span></div>
     </div>
   </div>
 </section>
@@ -1370,7 +1556,7 @@ body.cookie-visible .stick{display:none!important}
             <label><input type="radio" name="ftype" value="remote"> <svg class="vi" aria-hidden="true"><use href="#i-laptop"/></svg> Удалённые</label>
           </div>
         </div>
-        <label class="switch"><input type="checkbox" id="fVerified"> Только проверенные заказчики</label>
+        <label class="switch"><input type="checkbox" id="fVerified"> Только с демо-отметкой</label>
         <button class="btn btn-g btn-blk btn-sm" id="fReset">Сбросить фильтры</button>
       </aside>
 
@@ -1379,7 +1565,7 @@ body.cookie-visible .stick{display:none!important}
         <div class="feed-top">
           <button class="btn btn-o btn-sm mobfilt" id="mobFilt"><svg class="vi" aria-hidden="true"><use href="#i-gear"/></svg> Фильтры</button>
           <span class="cnt" id="feedCount">—</span>
-          <span id="feedLive">онлайн</span>
+          <span id="feedLive">демо-лента</span>
           <div class="sp"></div>
           <div class="sorts" id="sorts" role="tablist" aria-label="Сортировка">
             <button class="srt on" data-s="new">Сначала новые</button>
@@ -1399,8 +1585,8 @@ body.cookie-visible .stick{display:none!important}
 <section class="sec" id="masters" style="padding-top:0">
   <div class="wrap">
     <div class="sec-h">
-      <div><h2>Проверенные мастера</h2>
-        <p>Так заказчики видят исполнителей: паспорт и отзывы подтверждены, рейтинг считается только по завершённым заказам.</p></div>
+      <div><h2>Демонстрационные профили</h2>
+        <p>В демо показан будущий вид профилей. Реальную отметку проверки можно выдавать только после подтверждения документов; портреты ниже сгенерированы и не принадлежат реальным людям.</p></div>
       <div class="sp"></div>
       <div class="chips" id="mCat"></div>
     </div>
@@ -1690,7 +1876,7 @@ from bs4 import BeautifulSoup
 <section class="sec" id="faq" style="padding-top:0">
   <div class="wrap">
     <div class="sec-h"><div><h2>Частые вопросы</h2>
-      <p>Если ответа не нашли — напишите в поддержку, отвечаем за 15 минут.</p></div></div>
+      <p>Ответы описывают текущую демонстрацию и ограничения предполагаемой модели.</p></div></div>
     <div class="faq" id="faqList"></div>
   </div>
 </section>
@@ -1698,9 +1884,9 @@ from bs4 import BeautifulSoup
 <!-- ============ ФИНАЛЬНЫЙ ПРИЗЫВ ============ -->
 <section class="cta" id="cta">
   <div class="wrap cta-in">
-    <h2>Расскажите, что нужно сделать</h2>
-    <p>Размещение бесплатное и занимает минуту. Первые отклики придут, пока вы допиваете кофе.</p>
-    <div class="cta-b"><button class="btn btn-w" data-open="newOrder">Разместить задачу</button>
+    <h2>Проверьте сценарий на своём устройстве</h2>
+    <p>Созданная задача появится в кабинете и останется только в этом браузере. Реальные отклики не придут.</p>
+    <div class="cta-b"><button class="btn btn-w" data-open="newOrder">Создать демо-задачу</button>
       <a class="cta-l" href="#prices">Посмотреть цены</a></div>
   </div>
 </section>
@@ -1712,48 +1898,53 @@ from bs4 import BeautifulSoup
     <div class="fgrid">
       <div>
         <a class="logo" href="#top" style="margin-bottom:12px"><span class="logo-m">зп</span><span>заказ<span class="grad">про</span></span></a>
-        <p style="color:#ffffffcc;font-size:14.3px;max-width:34ch">Биржа заказов и мастеров для телефона и компьютера.
-          Плюс бесплатный гайд по поиску клиентов с помощью ИИ.</p>
+        <p style="color:#ffffffcc;font-size:14.3px;max-width:34ch">Интерактивный прототип сервиса заказов и мастеров
+          с локальным кабинетом и учебным гайдом по поиску клиентов.</p>
       </div>
       <div><h4>Заказчикам</h4>
         <a href="#" data-open="newOrder">Разместить задачу</a><a href="#prices">Цены на услуги</a>
         <a href="#how">Как это работает</a><a href="#masters">Каталог мастеров</a>
         <a href="#reviews">Отзывы</a><a href="#faq">Частые вопросы</a></div>
       <div><h4>Мастерам</h4>
-        <a href="#feed">Лента заказов</a><a href="#pros">Условия и комиссия</a>
+        <a href="#feed">Демо-лента</a><a href="#pros">Сценарий исполнителя</a>
         <a href="#guide">Гайд «Лиды без бюджета»</a><a href="#demo">ИИ-квалификатор</a></div>
-      <div><h4>Помощь</h4>
-        <a href="#faq">Вопросы и ответы</a><a href="#reviews">Отзывы</a>
-        <a href="#cta">Написать в поддержку</a><a href="#top">На главную</a></div>
+      <div><h4>Помощь и документы</h4>
+        <a href="#faq">Вопросы и ответы</a><a href="#" data-open="legal">Правовой центр</a>
+        <a href="#" data-doc="terms">Пользовательское соглашение</a><a href="#" data-doc="cookies">Локальное хранение</a>
+        <a href="#top">На главную</a></div>
     </div>
+    <div class="demo-disclosure"><b>Важно:</b> это интерфейс демонстрационного проекта, а не действующий агрегатор услуг.
+      Он не принимает оплату, не отправляет SMS и не передаёт введённые данные на сервер. Портреты аккаунтов сгенерированы
+      и не изображают реальных пользователей. Перед коммерческим запуском нужны реальные реквизиты оператора, российская
+      инфраструктура для персональных данных и юридическая проверка документов.</div>
     <div class="fbot">
       <span>© 2026 ЗаказПро — демонстрационный проект</span>
       <span class="sp"></span>
-      <button type="button" data-splash style="color:#fff;font-weight:700;text-decoration:underline">Показать заставку</button>
-      <span>·</span>
-      <a href="#" data-doc="policy" style="color:#fff;font-weight:700;text-decoration:underline">Политика обработки ПДн</a>
-      <span>·</span>
-      <a href="#" data-doc="consent" style="color:#fff;font-weight:700;text-decoration:underline">Согласие на обработку ПДн</a>
-      <span>·</span>
+      <div class="footer-legal">
+        <button type="button" data-splash>Показать заставку</button>
+        <button type="button" data-open="legal">Правовой центр</button>
+        <a href="#" data-doc="policy">Политика ПДн</a>
+        <a href="#" data-doc="consent">Согласие</a>
+        <a href="#" data-doc="terms">Соглашение</a>
+      </div>
       <span class="v" id="fVer"></span>
-      <span>·</span>
-      <span>Аналитики и рекламных трекеров нет</span>
+      <span>Без аналитических и рекламных трекеров</span>
     </div>
   </div>
 </footer>
 
 <!-- ============ НИЖНЯЯ НАВИГАЦИЯ ============ -->
 <div class="stick" id="stick"><div class="wrap stick-in">
-  <button class="btn btn-p btn-blk" data-open="newOrder">Разместить задачу — бесплатно</button>
+  <button class="btn btn-p btn-blk" data-open="newOrder">Создать демо-задачу</button>
 </div></div>
 
-<nav class="bnav" aria-label="Основная навигация">
+<nav class="bnav" aria-label="Основные вкладки">
   <div class="bnav-in">
-    <button class="bn on" data-go="top"><i class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 10.6 12 3.4l8.8 7.2"/><path d="M5.6 9.4V20h12.8V9.4"/><path d="M9.8 20v-5.2h4.4V20"/></svg></i>Главная</button>
-    <button class="bn" data-go="prices"><i class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 13.3 13.3 20.5a2 2 0 0 1-2.8 0l-6.9-6.9A2 2 0 0 1 3 12.2V5a2 2 0 0 1 2-2h7.2a2 2 0 0 1 1.4.6l6.9 6.9a2 2 0 0 1 0 2.8Z"/><path d="M7.6 7.6h.01"/></svg></i>Цены</button>
-    <button class="bn" data-go="newOrder" data-open="newOrder"><i class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M12 8.2v7.6M8.2 12h7.6"/></svg></i>Задача</button>
-    <button class="bn" data-go="masters"><i class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9.2" cy="8.2" r="3.3"/><path d="M3.4 19.6a5.8 5.8 0 0 1 11.6 0"/><path d="M16.2 5.3a3.3 3.3 0 0 1 0 5.8"/><path d="M17.4 14.3a5.8 5.8 0 0 1 3.2 5.3"/></svg></i>Мастера</button>
-    <button class="bn" data-go="pros"><i class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7.4" width="18" height="12.2" rx="2.4"/><path d="M9 7.4V5.6A1.6 1.6 0 0 1 10.6 4h2.8A1.6 1.6 0 0 1 15 5.6v1.8"/><path d="M3 12.6h18"/></svg></i>Мастерам</button>
+    <button class="bn on" type="button" data-tab="home" data-go="top" aria-current="page"><i class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 10.6 12 3.4l8.8 7.2"/><path d="M5.6 9.4V20h12.8V9.4"/><path d="M9.8 20v-5.2h4.4V20"/></svg></i><span>Главная</span></button>
+    <button class="bn" type="button" data-tab="orders" data-go="feed"><i class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.4h8.2L19 8.2v12.4H6Z"/><path d="M14 3.4v5h5M9 12.6h6M9 16.2h4.4"/></svg></i><span>Заказы</span></button>
+    <button class="bn bn-main" type="button" data-tab="new" data-open="newOrder"><i class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M12 8.2v7.6M8.2 12h7.6"/></svg></i><span>Задача</span></button>
+    <button class="bn" type="button" data-tab="masters" data-go="masters"><i class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9.2" cy="8.2" r="3.3"/><path d="M3.4 19.6a5.8 5.8 0 0 1 11.6 0"/><path d="M16.2 5.3a3.3 3.3 0 0 1 0 5.8"/><path d="M17.4 14.3a5.8 5.8 0 0 1 3.2 5.3"/></svg></i><span>Мастера</span></button>
+    <button class="bn" type="button" data-tab="cabinet" data-open="auth"><i class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="3.4"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/></svg></i><span>Кабинет</span><b class="bn-badge" id="cabBadge" aria-hidden="true"></b></button>
   </div>
 </nav>
 
@@ -1769,7 +1960,8 @@ from bs4 import BeautifulSoup
   <div class="mdl"><div class="mdl-h"><h3 id="mTitle">Мастер</h3>
     <button class="iconbtn" data-close aria-label="Закрыть"><svg class="vi" aria-hidden="true"><use href="#i-x"/></svg></button></div>
     <div class="mdl-b" id="mBody"></div>
-    <div class="mdl-f"><button class="btn btn-p" data-close id="mInvite"><svg class="vi" aria-hidden="true"><use href="#i-mail"/></svg> Пригласить на заказ</button>
+    <div class="mdl-f"><button class="btn btn-o" type="button" id="mFav">☆ В избранное</button>
+      <button class="btn btn-p" data-close id="mInvite"><svg class="vi" aria-hidden="true"><use href="#i-mail"/></svg> Пригласить в демо</button>
       <button class="btn btn-o" data-close>Закрыть</button></div></div>
 </div>
 
@@ -1816,7 +2008,7 @@ from bs4 import BeautifulSoup
     <div class="mdl-b"><div class="stk">
       <a class="stk-i" href="#prices" data-close><span class="stk-n"><svg class="vi" aria-hidden="true"><use href="#i-money"/></svg></span><div><div class="stk-t">Цены на услуги</div><div class="stk-p">Сколько стоит и что входит</div></div></a>
       <a class="stk-i" href="#feed" data-close><span class="stk-n"><svg class="vi" aria-hidden="true"><use href="#i-clip"/></svg></span><div><div class="stk-t">Лента заказов</div><div class="stk-p">Свежие задачи с бюджетами</div></div></a>
-      <a class="stk-i" href="#masters" data-close><span class="stk-n"><svg class="vi" aria-hidden="true"><use href="#i-hardhat"/></svg></span><div><div class="stk-t">Мастера</div><div class="stk-p">Проверенные исполнители</div></div></a>
+      <a class="stk-i" href="#masters" data-close><span class="stk-n"><svg class="vi" aria-hidden="true"><use href="#i-hardhat"/></svg></span><div><div class="stk-t">Профили</div><div class="stk-p">Вымышленные исполнители</div></div></a>
       <a class="stk-i" href="#how" data-close><span class="stk-n"><svg class="vi" aria-hidden="true"><use href="#i-compass"/></svg></span><div><div class="stk-t">Как это работает</div><div class="stk-p">4 шага</div></div></a>
       <a class="stk-i" href="#guide" data-close><span class="stk-n"><svg class="vi" aria-hidden="true"><use href="#i-book"/></svg></span><div><div class="stk-t">Гайд «Лиды без бюджета»</div><div class="stk-p">8 разделов + промпты</div></div></a>
       <a class="stk-i" href="#demo" data-close><span class="stk-n"><svg class="vi" aria-hidden="true"><use href="#i-brain"/></svg></span><div><div class="stk-t">ИИ-квалификатор</div><div class="stk-p">Демо в браузере</div></div></a>
@@ -1830,13 +2022,13 @@ from bs4 import BeautifulSoup
 <!-- ============ ver 1.1: согласие, версия, аккаунт ============ -->
 <div class="cbar" id="cbar" role="region" aria-label="Согласие на обработку данных">
   <div class="wrap"><div class="cbar-in">
-    <div class="cbar-t"><b>Мы используем cookie и локальное хранилище браузера.</b>
-      Они нужны, чтобы сайт помнил тему оформления, версию и данные вами согласия.
-      Аналитики и рекламных трекеров нет. Подробнее —
-      <a href="#" data-doc="policy">Политика обработки персональных данных</a>.</div>
+    <div class="cbar-t"><b>Демо использует только локальное хранилище браузера.</b>
+      Cookie, аналитика и рекламные трекеры не устанавливаются. Локальные записи нужны для темы,
+      кабинета и созданных вами демо-заявок; их можно экспортировать или удалить. Подробнее —
+      <a href="#" data-doc="cookies">Локальное хранение</a>.</div>
     <div class="cbar-a">
       <button class="btn btn-o btn-sm" type="button" id="cOnly">Только необходимые</button>
-      <button class="btn btn-p btn-sm" type="button" id="cAll">Принять</button>
+      <button class="btn btn-p btn-sm" type="button" id="cAll">Понятно</button>
     </div>
   </div></div>
 </div>
@@ -1862,9 +2054,10 @@ from bs4 import BeautifulSoup
   <div class="mdl">
     <div class="mdl-h"><h3>Политика обработки персональных данных</h3><button class="iconbtn" data-close aria-label="Закрыть"><svg class="vi" aria-hidden="true"><use href="#i-x"/></svg></button></div>
     <div class="mdl-b"><div class="pd">
-      <div class="todo"><b>Заполните перед запуском.</b> По ст. 18.1 152-ФЗ политика должна
-        содержать реальные реквизиты оператора. Места вида [КВАДРАТНЫЕ СКОБКИ] нужно заменить
-        на ваши данные, иначе документ недействителен.</div>
+      <div class="todo"><b>Шаблон не готов к боевому запуску.</b> По ст. 18.1 152-ФЗ политика должна
+        содержать реальные реквизиты и фактические процессы оператора. Места вида [КВАДРАТНЫЕ СКОБКИ]
+        нужно заменить после юридической проверки. В текущем демо введённые формы и фото остаются в браузере
+        и средствами сайта на сервер не передаются.</div>
       <h4>1. Общие положения</h4>
       <p>Оператор персональных данных: [ПОЛНОЕ НАИМЕНОВАНИЕ / ФИО ИП], ИНН [ИНН],
         ОГРН/ОГРНИП [ОГРН], адрес: [ЮРИДИЧЕСКИЙ АДРЕС]. Контакт для обращений: [EMAIL], [ТЕЛЕФОН].</p>
@@ -1884,7 +2077,8 @@ from bs4 import BeautifulSoup
       <ul>
         <li>номер телефона;</li>
         <li>текст задания и указанная в нём информация;</li>
-        <li>факт, дата и время udzielённого согласия, версия текста согласия;</li>
+        <li>факт, дата и время предоставленного согласия, версия текста согласия;</li>
+        <li>фото профиля — только если пользователь сам его загрузит и такая функция будет подключена к серверу;</li>
         <li>технические данные: тип устройства, разрешение экрана, выбранная тема оформления.</li>
       </ul>
       <h4>4. Правовые основания</h4>
@@ -1895,9 +2089,10 @@ from bs4 import BeautifulSoup
       <p>Обработка автоматизированная. Данные хранятся [СРОК, например «до отзыва согласия
         либо 1 год с момента последнего действия пользователя»], затем уничтожаются.</p>
       <h4>6. Локализация</h4>
-      <p class="warn" style="color:var(--red);font-weight:700">Требование ч. 5 ст. 18 152-ФЗ —
-        первичное хранение данных граждан РФ на территории России. Хостинг за пределами РФ
-        этому не соответствует: нужен сервер в России. См. примечание в конце документа.</p>
+      <p class="warn" style="color:var(--red);font-weight:700">При сборе персональных данных граждан РФ через интернет
+        запись, систематизация, накопление, хранение, уточнение и извлечение должны выполняться с использованием баз данных
+        в России (ч. 5 ст. 18 152-ФЗ). До боевого запуска нужно выбрать российскую первичную базу и отдельно оценить
+        хостинг, резервные копии, журналы и возможную трансграничную передачу.</p>
       <h4>7. Права субъекта</h4>
       <p>Вы вправе получить сведения об обработке, требовать уточнения, блокирования
         или уничтожения данных, отозвать согласие. Обращение направляется на [EMAIL].
@@ -1911,14 +2106,15 @@ from bs4 import BeautifulSoup
       <h4>10. Меры защиты</h4>
       <p>Ограничение доступа, передача по HTTPS, назначение ответственного за организацию
         обработки ПДн [ФИО, приказ № ___ от ___].</p>
-      <h4>11. Cookie и локальное хранилище</h4>
-      <p>Сайт использует <code>localStorage</code> для хранения темы оформления,
-        версии приложения, состояния аккаунта и факта согласия. Рекламные и аналитические
-        cookie не применяются, сторонние скрипты не загружаются. Отключение cookie
-        в браузере сохраняет работоспособность сайта, но сбрасывает сохранённые настройки.</p>
+      <h4>11. Cookie, localStorage и журналы хостинга</h4>
+      <p>Демо использует <code>localStorage</code> для темы, кабинета, заявок, откликов и журнала согласий.
+        Рекламные и аналитические cookie не применяются, сторонние скрипты не загружаются. Очистка данных сайта
+        удаляет локальное состояние. Хостинг статических файлов может самостоятельно вести технические журналы
+        запросов; его роль, местонахождение и сроки обработки нужно отразить в финальной политике.</p>
       <h4>12. Уведомление Роскомнадзора</h4>
-      <p>До начала обработки оператор направляет уведомление в Роскомнадзор
-        (ст. 22 152-ФЗ) через pd.rkn.gov.ru.</p>
+      <p>До начала серверной обработки оператор проверяет применимость исключений ст. 22 152-ФЗ и,
+        если исключение не подходит, направляет уведомление в Роскомнадзор. Отдельно проверяются уведомление
+        о трансграничной передаче и порядок сообщения об инцидентах с персональными данными.</p>
       <p style="margin-top:16px;font-size:12.6px;color:var(--t3)">Редакция от [ДАТА].
         Действующая версия всегда доступна по адресу [ДОМЕН].</p>
     </div></div>
@@ -1930,9 +2126,10 @@ from bs4 import BeautifulSoup
   <div class="mdl">
     <div class="mdl-h"><h3>Согласие на обработку персональных данных</h3><button class="iconbtn" data-close aria-label="Закрыть"><svg class="vi" aria-hidden="true"><use href="#i-x"/></svg></button></div>
     <div class="mdl-b"><div class="pd">
-      <div class="todo"><b>Это отдельный документ.</b> С 1 сентября 2025 года
-        (ФЗ от 24.06.2025 № 156-ФЗ) согласие нельзя объединять с офертой, пользовательским
-        соглашением или политикой. Заполните [КВАДРАТНЫЕ СКОБКИ] реквизитами оператора.</div>
+      <div class="todo"><b>Незаполненный шаблон — не действующее согласие.</b> Чекбоксы текущего демо подтверждают
+        только локальное сохранение и не дают разрешения будущему оператору. С 1 сентября 2025 года
+        (ФЗ от 24.06.2025 № 156-ФЗ) согласие оформляется отдельно от иных документов. До запуска определите
+        цели и основания для каждого процесса и заполните [КВАДРАТНЫЕ СКОБКИ] реальными данными оператора.</div>
       <p>Я, действуя свободно, своей волей и в своём интересе, даю согласие
         <b>[ПОЛНОЕ НАИМЕНОВАНИЕ / ФИО ИП]</b>, ИНН [ИНН], ОГРН/ОГРНИП [ОГРН],
         адрес: [ЮРИДИЧЕСКИЙ АДРЕС] (далее — Оператор) на обработку моих персональных данных.</p>
@@ -1961,27 +2158,137 @@ from bs4 import BeautifulSoup
   </div>
 </div>
 
-<div class="ovl" id="ovlAuth" role="dialog" aria-modal="true" aria-label="Аккаунт">
+<div class="ovl" id="ovlLegal" role="dialog" aria-modal="true" aria-label="Правовой центр">
+  <div class="mdl mdl-account">
+    <div class="mdl-h"><div><h3>Правовой центр</h3><p class="mdl-title-sub">Что уже учтено и что обязательно сделать до запуска в РФ</p></div>
+      <button class="iconbtn" data-close aria-label="Закрыть"><svg class="vi" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <div class="mdl-b">
+      <div class="legal-hero"><b>Статус: демонстрация — к коммерческому запуску не готово</b>
+        <p>Нельзя гарантировать «не попасть ни под одну статью» только кодом. Юридическая модель зависит от владельца,
+          платежей, рекламы, подрядчиков и фактических процессов. Здесь данные форм не отправляются на сервер; места
+          с реквизитами намеренно не заполнены, чтобы не публиковать вымышленные сведения.</p></div>
+      <div class="legal-grid">
+        <section class="legal-card"><h4>Уже реализовано в демо</h4><ul class="legal-list">
+          <li><span class="legal-mark">✓</span><span>Отдельное, не предустановленное подтверждение локального сохранения; шаблон будущего согласия вынесен отдельно.</span></li>
+          <li><span class="legal-mark">✓</span><span>Минимизация данных: телефон, заявки и фото остаются в localStorage устройства.</span></li>
+          <li><span class="legal-mark">✓</span><span>Нет рекламы, аналитики, сторонних пикселей и приёма платежей.</span></li>
+          <li><span class="legal-mark">✓</span><span>В кабинете есть экспорт и удаление локальных данных.</span></li>
+          <li><span class="legal-mark">✓</span><span>Сгенерированные портреты прямо обозначены как демонстрационные.</span></li>
+        </ul></section>
+        <section class="legal-card"><h4>Обязательно до реального запуска</h4><ul class="legal-list">
+          <li><span class="legal-mark todo">!</span><span>Указать владельца/оператора: наименование, ИНН, ОГРН, адрес, email и телефон.</span></li>
+          <li><span class="legal-mark todo">!</span><span>Разместить первичную базу данных граждан РФ в России и проверить трансграничную передачу (152-ФЗ).</span></li>
+          <li><span class="legal-mark todo">!</span><span>Проверить обязанность уведомить Роскомнадзор и оформить внутренние документы по защите ПДн.</span></li>
+          <li><span class="legal-mark todo">!</span><span>Заключить поручения обработки с хостингом, SMS, CRM и другими подрядчиками.</span></li>
+          <li><span class="legal-mark todo">!</span><span>Определить статус агрегатора по Закону № 2300-1, раскрытие сведений об исполнителях, правила жалоб и модерации контента.</span></li>
+          <li><span class="legal-mark todo">!</span><span>Настроить модель угроз, разграничение доступа, резервное копирование и регламент уведомления об инцидентах с ПДн.</span></li>
+          <li><span class="legal-mark todo">!</span><span>Если появятся платежи — определить роли по расчётам и применение 54-ФЗ; для рекламы получать отдельное согласие и проверять маркировку по 38-ФЗ.</span></li>
+        </ul></section>
+      </div>
+      <div class="legal-docs">
+        <button class="btn btn-o btn-sm" type="button" data-doc="policy">Политика ПДн</button>
+        <button class="btn btn-o btn-sm" type="button" data-doc="consent">Согласие</button>
+        <button class="btn btn-o btn-sm" type="button" data-doc="terms">Пользовательское соглашение</button>
+        <button class="btn btn-o btn-sm" type="button" data-doc="cookies">Локальное хранение</button>
+      </div>
+      <p class="legal-note">Базовая карта учитывает 152-ФЗ, 149-ФЗ, 38-ФЗ, Закон РФ № 2300-1 и возможное применение 54-ФЗ.
+        Это не юридическое заключение. Перед публикацией боевой версии документы и процессы должен проверить российский юрист
+        с учётом реквизитов и бизнес-модели владельца.</p>
+    </div>
+    <div class="mdl-f"><button class="btn btn-p btn-blk" data-close type="button">Понятно</button></div>
+  </div>
+</div>
+
+<div class="ovl" id="ovlTerms" role="dialog" aria-modal="true" aria-label="Пользовательское соглашение">
   <div class="mdl">
-    <div class="mdl-h"><h3>Вход и регистрация</h3><button class="iconbtn" data-close aria-label="Закрыть"><svg class="vi" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <div class="mdl-h"><h3>Пользовательское соглашение — шаблон</h3>
+      <button class="iconbtn" data-close aria-label="Закрыть"><svg class="vi" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <div class="mdl-b"><div class="pd">
+      <div class="todo"><b>Не публикуйте как финальный документ.</b> Заполните реквизиты владельца, домен, контакты,
+        фактическую схему оплаты и порядок проверки исполнителей. Версия ниже описывает текущую демонстрацию.</div>
+      <h4>1. Статус демонстрации</h4>
+      <p>ЗаказПро в этой версии является интерактивным прототипом. Данные сохраняются локально в браузере,
+        реальная регистрация, проверка документов, отправка SMS, заключение сделок и приём оплаты не выполняются.
+        Владелец боевого сервиса: [НАИМЕНОВАНИЕ / ИП], ИНН [ИНН], ОГРН/ОГРНИП [ОГРН], адрес [АДРЕС], email [EMAIL].</p>
+      <h4>2. Роль платформы</h4>
+      <p>В предполагаемой модели заказчик и исполнитель самостоятельно согласуют предмет, цену, сроки и заключают договор.
+        Платформа не является исполнителем работ и не принимает оплату, если иное прямо не указано в отдельной оферте.
+        До запуска владелец обязан определить, является ли он владельцем агрегатора информации о товарах (услугах)
+        по Закону РФ № 2300-1, и выполнить связанные информационные обязанности.</p>
+      <h4>3. Аккаунт и достоверность сведений</h4>
+      <ul><li>пользователь указывает достоверные сведения и защищает доступ к номеру телефона;</li>
+        <li>отметка проверки не является гарантией качества работы или платёжеспособности;</li>
+        <li>до сделки стороны самостоятельно проверяют полномочия, документы, допуски и налоговый статус.</li></ul>
+      <h4>4. Публикация заданий и откликов</h4>
+      <p>Запрещены незаконные услуги, персональные данные третьих лиц без основания, угрозы, дискриминация,
+        вредоносные ссылки, спам, чужие фото и объекты авторского права без разрешения. В рабочей версии нужен механизм
+        жалобы, фиксации доказательств, блокировки и удаления противоправного контента в порядке 149-ФЗ.</p>
+      <h4>5. Расчёты и налоги</h4>
+      <p>В текущем прототипе расчётов нет. При оплате напрямую стороны сами отвечают за чеки, налоги и документы.
+        Если платформа начнёт принимать деньги или плату за услуги, до запуска нужно определить применение 54-ФЗ,
+        платёжного законодательства и выдать пользователю надлежащие расчётные документы.</p>
+      <h4>6. Ответственность и споры</h4>
+      <p>Нельзя исключить права потребителя, установленные императивными нормами. Условия об ограничении ответственности
+        действуют только в допустимых законом пределах. Претензии направляются на [EMAIL ДЛЯ ПРЕТЕНЗИЙ], срок и порядок
+        ответа указываются после выбора юридической модели. Подсудность определяется законом, а не односторонней оговоркой.</p>
+      <h4>7. Прекращение использования</h4>
+      <p>Пользователь может удалить локальные данные в личном кабинете. Для боевой версии необходимо описать удаление аккаунта,
+        сроки хранения, основания блокировки и порядок обжалования.</p>
+      <p style="margin-top:16px;font-size:12.6px;color:var(--t3)">Редакция шаблона: 2 декабря 2026 года.</p>
+    </div></div>
+    <div class="mdl-f"><button class="btn btn-o btn-blk" data-close type="button">Закрыть</button></div>
+  </div>
+</div>
+
+<div class="ovl" id="ovlCookies" role="dialog" aria-modal="true" aria-label="Локальное хранение и cookie">
+  <div class="mdl">
+    <div class="mdl-h"><h3>Локальное хранение и cookie</h3>
+      <button class="iconbtn" data-close aria-label="Закрыть"><svg class="vi" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <div class="mdl-b"><div class="pd">
+      <h4>Что использует эта версия</h4>
+      <p>Сайт не устанавливает рекламные cookie и не подключает аналитику. В <code>localStorage</code> браузера сохраняются
+        тема, факт ознакомления, демонстрационный аккаунт, профиль, созданные заявки, отклики и журнал согласий.
+        Эти записи не покидают устройство средствами кода сайта.</p>
+      <h4>Зачем это нужно</h4>
+      <ul><li>сохранить выбранную тему и версию интерфейса;</li>
+        <li>показать заявки и отклики в личном кабинете после перезагрузки;</li>
+        <li>дать пользователю экспортировать или удалить свои локальные данные.</li></ul>
+      <h4>Срок и управление</h4>
+      <p>Записи хранятся до очистки данных сайта или удаления через кабинет. Блокировка localStorage не мешает чтению сайта,
+        но отключает сохранение состояния. Технические журналы запросов к статическим файлам может вести хостинг-провайдер
+        по собственным правилам; перед боевым запуском провайдера и место обработки необходимо отразить в политике.</p>
+      <div class="note warn"><b>Для рабочей версии</b>Любые аналитические, рекламные и функциональные технологии нужно
+        инвентаризировать, разделить по целям и не загружать необязательные средства до выбора пользователя.</div>
+    </div></div>
+    <div class="mdl-f"><button class="btn btn-o" type="button" id="clearLocalDemo">Удалить локальные данные демо</button>
+      <button class="btn btn-p" data-close type="button">Закрыть</button></div>
+  </div>
+</div>
+
+<div class="ovl" id="ovlAuth" role="dialog" aria-modal="true" aria-label="Личный кабинет">
+  <div class="mdl mdl-account">
+    <div class="mdl-h"><div><h3>Личный кабинет</h3><p class="mdl-title-sub" id="accSubtitle">Вход, заявки, отклики и настройки</p></div>
+      <button class="iconbtn" data-close aria-label="Закрыть"><svg class="vi" aria-hidden="true"><use href="#i-x"/></svg></button></div>
     <div class="mdl-b">
       <div id="accState"></div>
       <div id="authStep1">
-        <label class="auth-phone-label" for="aPhone">Номер телефона</label>
+        <div class="demo-disclosure compact"><b>Локальная имитация входа.</b> Номер никуда не отправляется, SMS не приходит:
+          одноразовый демо-код будет показан на следующем шаге. Можно указать тестовый номер.</div>
+        <label class="auth-phone-label" for="aPhone">Номер телефона для демо</label>
         <input class="inp" id="aPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="18"
                enterkeyhint="send" placeholder="+7 900 000-00-00">
         <label class="agree" for="aAgree"><input type="checkbox" id="aAgree">
-          <span>Даю согласие на обработку моих персональных данных в соответствии с
-          <a href="#" data-doc="consent">Согласием на обработку персональных данных</a>.
-          Прочитал(а) <a href="#" data-doc="policy">Политику обработки персональных данных</a>.</span></label>
+          <span>Понимаю, что это локальная имитация, и разрешаю сохранить номер только в этом браузере.
+          Можно использовать тестовый номер. Ознакомился(ась) с <a href="#" data-doc="cookies">описанием локального хранения</a>;
+          <a href="#" data-doc="consent">согласие для будущего сервиса</a> пока является незаполненным шаблоном.</span></label>
         <div class="qf-err" id="aErr"></div>
         <button class="btn btn-p btn-blk" type="button" id="aSend" style="margin-top:14px">
-          <svg class="vi" aria-hidden="true"><use href="#i-phone"/></svg> Получить код по SMS</button>
+          <svg class="vi" aria-hidden="true"><use href="#i-phone"/></svg> Показать демо-код</button>
       </div>
       <div id="authStep2" style="display:none">
-        <div class="sms-hint">Код отправлен на <b id="aEcho"></b>. Введите 4 цифры.</div>
-        <div class="sms-demo" id="aDemoBox">Демо-режим: сервера и SMS-шлюза нет,
-          поэтому код показан здесь.<b id="aDemoCode"></b></div>
+        <div class="sms-hint">Демо-вход для номера <b id="aEcho"></b>. Введите 4 цифры.</div>
+        <div class="sms-demo" id="aDemoBox">SMS не отправлялась: сервера и шлюза нет.
+          Код сгенерирован только в этом браузере.<b id="aDemoCode"></b></div>
         <div class="sms-code">
           <input class="cd" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="1" aria-label="Первая цифра кода">
           <input class="cd" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="1" aria-label="Вторая цифра кода">
@@ -1991,6 +2298,17 @@ from bs4 import BeautifulSoup
         <div class="qf-err" id="aCodeErr"></div>
         <button class="btn btn-p btn-blk" type="button" id="aVerify" style="margin-top:12px">Подтвердить</button>
         <div class="resend" id="aResend"></div>
+      </div>
+      <div id="cabinetPanel" style="display:none">
+        <div class="cab-tabs" id="cabTabs" role="tablist" aria-label="Разделы личного кабинета">
+          <button class="cab-tab on" type="button" role="tab" aria-selected="true" data-cab-tab="overview">Обзор</button>
+          <button class="cab-tab" type="button" role="tab" aria-selected="false" data-cab-tab="orders">Мои заявки</button>
+          <button class="cab-tab" type="button" role="tab" aria-selected="false" data-cab-tab="replies">Отклики</button>
+          <button class="cab-tab" type="button" role="tab" aria-selected="false" data-cab-tab="favorites">Избранное</button>
+          <button class="cab-tab" type="button" role="tab" aria-selected="false" data-cab-tab="profile">Профиль</button>
+          <button class="cab-tab" type="button" role="tab" aria-selected="false" data-cab-tab="privacy">Данные и право</button>
+        </div>
+        <div class="cab-body" id="cabBody" role="tabpanel"></div>
       </div>
     </div>
   </div>
@@ -2012,7 +2330,8 @@ var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
   return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
 var nf=function(n){return new Intl.NumberFormat('ru-RU').format(n);};
 var store={get:function(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.parse(v);}catch(e){return d;}},
-           set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+           set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}},
+           del:function(k){try{localStorage.removeItem(k);}catch(e){}}};
 var toastT;
 function toast(msg){var t=$('#toast');t.textContent=msg;t.classList.add('on');
   clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('on');},2600);}
@@ -2146,36 +2465,89 @@ var CO=['Частное лицо','ООО «Ремстрой Групп»','ИП
 var ORDERS=[];
 (function(){for(var i=0;i<SEED.length;i++){var s=SEED[i];
   ORDERS.push({id:i+1,title:s.t,desc:s.d,cat:s.cat,city:s.city,price:s.price,pt:s.pt,ago:s.ago,
-    urg:s.urg,resp:s.resp,ver:s.ver,when:s.when,req:s.req,rs:s.rs,mine:0,replied:0,
+    urg:s.urg,resp:s.resp,ver:s.ver,when:s.when,req:s.req,rs:s.rs,mine:0,replied:0,status:'active',
     co:CO[i%CO.length]});}
 })();
 
+/* Локальные заявки и отклики переживают перезагрузку страницы. Серверу они не отправляются. */
+function safeOrder(o){
+  if(!o||!isFinite(Number(o.id)))return null;
+  function txt(v,n){return String(v==null?'':v).slice(0,n);}
+  var status=['active','done','cancelled'].indexOf(o.status)>-1?o.status:'active';
+  var req=Array.isArray(o.req)?o.req.slice(0,12).map(function(x){return txt(x,100);}):[];
+  var rs=Array.isArray(o.rs)?o.rs.slice(0,30).map(function(r){return {n:txt(r&&r.n,60)||'Профиль',
+    r:Math.max(0,Math.min(5,Number(r&&r.r)||0)),x:txt(r&&r.x,500)};}):[];
+  return {id:Number(o.id),title:txt(o.title,90)||'Демо-задача',desc:txt(o.desc,2000),
+    cat:CATS.some(function(c){return c.id===o.cat;})?o.cat:'remont',city:txt(o.city,60)||'Не указан',
+    price:Math.max(0,Math.min(100000000,Number(o.price)||0)),pt:txt(o.pt,80)||'бюджет обсуждается',
+    ago:Math.max(0,Number(o.ago)||0),urg:o.urg?1:0,resp:Math.max(0,Number(o.resp)||0),ver:o.ver?1:0,
+    when:txt(o.when,100)||'Обсуждается',req:req,rs:rs,mine:o.mine?1:0,replied:o.replied?1:0,status:status,
+    co:txt(o.co,80)||'Вы (заказчик)',createdAt:txt(o.createdAt,40)||new Date().toISOString()};
+}
+(function restoreCabinetData(){
+  var mine=store.get('zp-my-orders',[]);
+  if(Array.isArray(mine))for(var i=mine.length-1;i>=0;i--){
+    var o=safeOrder(mine[i]);if(!o||ORDERS.some(function(x){return String(x.id)===String(o.id);})){continue;}
+    o.mine=1;ORDERS.unshift(o);
+  }
+  var replies=store.get('zp-my-replies',[]);
+  if(Array.isArray(replies))replies.forEach(function(r){
+    var o=ORDERS.filter(function(x){return String(x.id)===String(r.orderId);})[0];if(o)o.replied=1;
+  });
+})();
+function saveMyOrders(){store.set('zp-my-orders',ORDERS.filter(function(o){return o.mine;}).map(safeOrder).filter(Boolean).slice(0,50));}
+function saveReply(o,msg){
+  var rows=store.get('zp-my-replies',[]);if(!Array.isArray(rows))rows=[];
+  rows=rows.filter(function(r){return String(r.orderId)!==String(o.id);});
+  rows.unshift({orderId:o.id,title:o.title,city:o.city,price:o.price,message:String(msg).slice(0,500),
+    status:'sent',at:new Date().toISOString()});
+  store.set('zp-my-replies',rows.slice(0,100));
+}
+
 var MASTERS=[
- {n:'Артём Ковалёв',c:'remont',city:'Москва',r:4.9,rv:214,dn:328,p:'от 1 500 ₽/час',v:1,rt:'15 мин',
+ {n:'Артём Ковалёв',img:'assets/avatars/master-artem.jpg',c:'remont',city:'Москва',r:4.9,rv:214,dn:328,p:'от 1 500 ₽/час',v:1,rt:'15 мин',
   ab:'Сборка мебели, отделка, мелкий ремонт. Работаю с ИКЕА и Hoff, врезка моек, навеска. Свой инструмент, договор и чек.',
   sk:['Сборка мебели','Отделка','Врезка моек'],rvs:[{n:'Ольга П.',s:5,t:'Собрал кухню за 5 часов, всё ровно, мусор убрал.'},{n:'Игорь М.',s:5,t:'Приехал вовремя, цена не менялась.'}]},
- {n:'Клининг «ЧистоДом»',c:'clean',city:'Санкт-Петербург',r:4.8,rv:512,dn:1043,p:'от 60 ₽/м²',v:1,rt:'8 мин',
+ {n:'Клининг «ЧистоДом»',img:'assets/avatars/master-clean.jpg',c:'clean',city:'Санкт-Петербург',r:4.8,rv:512,dn:1043,p:'от 60 ₽/м²',v:1,rt:'8 мин',
   ab:'Бригада 4 человека, промышленный пылесос, химия Karcher. Генеральная уборка, после ремонта, после потопа. Работаем ночью.',
   sk:['После ремонта','Окна','Ночные смены'],rvs:[{n:'Наталья В.',s:5,t:'После ремонта квартира сияет, окна без разводов.'},{n:'Денис С.',s:4,t:'Приехали чуть позже, но отработали отлично.'}]},
- {n:'Ильдар Гараев',c:'it',city:'Удалённо',r:5.0,rv:96,dn:132,p:'от 2 500 ₽/час',v:1,rt:'20 мин',
+ {n:'Ильдар Гараев',img:'assets/avatars/master-ildar.jpg',c:'it',city:'Удалённо',r:5.0,rv:96,dn:132,p:'от 2 500 ₽/час',v:1,rt:'20 мин',
   ab:'Интеграции: amoCRM, Bitrix24, Telegram-боты, Google Sheets API. Автоматизирую отделы продаж и приём лидов.',
   sk:['amoCRM','Telegram API','n8n'],rvs:[{n:'Мария Т.',s:5,t:'Связал бота с CRM за 4 дня, всё работает.'},{n:'Павел Н.',s:5,t:'Объяснил так, что понял даже я.'}]},
- {n:'Марина Дорохова',c:'beauty',city:'Москва',r:4.9,rv:387,dn:611,p:'от 1 800 ₽',v:1,rt:'12 мин',
+ {n:'Марина Дорохова',img:'assets/avatars/master-marina.jpg',c:'beauty',city:'Москва',r:4.9,rv:387,dn:611,p:'от 1 800 ₽',v:1,rt:'12 мин',
   ab:'Выезд на дом: стрижки, маникюр, окрашивание. Стерилизация по СанПиН, одноразовые расходники. Мужские и детские стрижки.',
   sk:['Выезд на дом','Маникюр','Детские стрижки'],rvs:[{n:'Кирилл А.',s:5,t:'Приехала вечером, подстригла меня и сына.'},{n:'Анна Л.',s:5,t:'Аккуратно, чисто, приятный человек.'}]},
- {n:'ТрансЛог 24',c:'gruz',city:'Москва',r:4.6,rv:1204,dn:3860,p:'от 35 ₽/км',v:1,rt:'5 мин',
+ {n:'ТрансЛог 24',img:'assets/avatars/master-translog.jpg',c:'gruz',city:'Москва',r:4.6,rv:1204,dn:3860,p:'от 35 ₽/км',v:1,rt:'5 мин',
   ab:'Газели с будкой и без, грузчики, межгород. Крепления и стрейч предоставляем. Работаем по договору с ИП и юрлицами.',
   sk:['Межгород','Грузчики','Договор'],rvs:[{n:'Сергей Ж.',s:4,t:'Диван доехал целым, водитель помог с этажом.'},{n:'Елена К.',s:5,t:'Быстро откликнулись, цена честная.'}]},
- {n:'Елена Соколова',c:'teach',city:'Удалённо',r:4.9,rv:168,dn:2400,p:'от 1 200 ₽/час',v:1,rt:'30 мин',
+ {n:'Елена Соколова',img:'assets/avatars/master-elena.jpg',c:'teach',city:'Удалённо',r:4.9,rv:168,dn:2400,p:'от 1 200 ₽/час',v:1,rt:'30 мин',
   ab:'Математика 5–11 класс, ОГЭ и ЕГЭ. Онлайн на интерактивной доске, домашка с проверкой, отчёт родителям раз в месяц.',
   sk:['ОГЭ','ЕГЭ','Онлайн-доска'],rvs:[{n:'Ольга Р.',s:5,t:'Сын с 3 вышел на 5 за полгода.'},{n:'Виктор Д.',s:5,t:'Понятно объясняет, ребёнок сам просит занятия.'}]},
- {n:'Юрист Дмитрий Лещёв',c:'law',city:'Екатеринбург',r:4.8,rv:203,dn:412,p:'от 3 000 ₽',v:1,rt:'25 мин',
+ {n:'Юрист Дмитрий Лещёв',img:'assets/avatars/master-dmitry.jpg',c:'law',city:'Екатеринбург',r:4.8,rv:203,dn:412,p:'от 3 000 ₽',v:1,rt:'25 мин',
   ab:'Недвижимость и договоры: аренда, купля-продажа, опись имущества. Консультации для самозанятых и ИП, работа по договору.',
   sk:['Аренда','Договоры','Самозанятые'],rvs:[{n:'Алексей Б.',s:5,t:'Договор спас от спора с жильцом.'},{n:'Ирина Ф.',s:4,t:'Всё по делу, без воды.'}]},
- {n:'Studio Light',c:'photo',city:'Санкт-Петербург',r:4.9,rv:141,dn:206,p:'от 8 000 ₽/час',v:1,rt:'40 мин',
+ {n:'Studio Light',img:'assets/avatars/master-studio.jpg',c:'photo',city:'Санкт-Петербург',r:4.9,rv:141,dn:206,p:'от 8 000 ₽/час',v:1,rt:'40 мин',
   ab:'Свадьбы, семейные и деловые съёмки. Фотограф + оператор, обработка 300+ кадров, ролик 3–5 минут. Дрон по запросу.',
   sk:['Свадьбы','Видеоролик','Дрон'],rvs:[{n:'Катя и Олег',s:5,t:'Ролик смотрели со слезами, спасибо!'}]}
 ];
+function getFavorites(){
+  var f=store.get('zp-favorites',[]);if(!Array.isArray(f))return [];
+  return f.map(Number).filter(function(i,p,a){return i>=0&&i<MASTERS.length&&a.indexOf(i)===p;});
+}
+function isFavorite(i){return getFavorites().indexOf(Number(i))>-1;}
+function updateCabinetBadge(){
+  var badge=$('#cabBadge');if(!badge)return;
+  var replies=store.get('zp-my-replies',[]);if(!Array.isArray(replies))replies=[];
+  var count=ORDERS.filter(function(o){return o.mine&&o.status!=='cancelled';}).length+replies.length;
+  badge.textContent=count>9?'9+':(count?String(count):'');
+  badge.style.display=count?'grid':'none';
+}
+function toggleFavorite(i){
+  i=Number(i);var f=getFavorites(),p=f.indexOf(i),added=p<0;
+  if(added)f.push(i);else f.splice(p,1);
+  store.set('zp-favorites',f);updateCabinetBadge();
+  return added;
+}
 
 /* ---------- тема ---------- */
 (function(){var th=store.get('zp-theme',
@@ -2229,6 +2601,7 @@ var PER=window.innerWidth<860?6:8;
 function filtered(){
   var q=F.q.trim().toLowerCase();
   var out=ORDERS.filter(function(o){
+    if(o.status==='cancelled')return false;
     if(F.cat&&o.cat!==F.cat)return false;
     if(F.city&&o.city!==F.city)return false;
     if(o.price<F.budget)return false;
@@ -2258,8 +2631,9 @@ function renderOrders(){
     var t=[];
     if(o.urg)t.push('<span class="tag u">'+vi('flame')+' срочно</span>');
     if(!o.resp)t.push('<span class="tag n">'+vi('fresh')+' без откликов</span>');
-    if(o.ver)t.push('<span class="tag v">'+vi('check')+' проверен</span>');
-    if(o.replied)t.push('<span class="tag c">'+vi('okcirc')+' вы откликнулись</span>');
+    if(o.ver)t.push('<span class="tag v">'+vi('check')+' демо-отметка</span>');
+    if(o.replied)t.push('<span class="tag c">'+vi('okcirc')+' отклик сохранён</span>');
+    if(o.mine)t.push('<span class="tag c">'+vi('note')+' ваша демо-заявка</span>');
     o.req.slice(0,3).forEach(function(r){t.push('<span class="tag">'+esc(r)+'</span>');});
     return '<article class="ord" data-id="'+o.id+'" aria-labelledby="ord-title-'+o.id+'"><div class="ord-l">'+
       '<button class="ord-t" type="button" id="ord-title-'+o.id+'">'+esc(o.title)+'</button>'+
@@ -2268,7 +2642,7 @@ function renderOrders(){
       '<div class="ord-d">'+esc(o.desc)+'</div>'+
       '<div class="ord-meta">'+catIcon(o.cat)+' '+esc(catName(o.cat))+' · '+esc(o.when)+' · '+esc(agoTxt(o.ago))+'</div>'+
       '<div class="tags">'+t.join('')+'</div></div>'+
-      '<div class="ord-r"><button class="btn btn-p btn-sm ord-act" data-act="'+o.id+'">Откликнуться</button>'+
+      '<div class="ord-r"><button class="btn btn-p btn-sm ord-act" data-act="'+o.id+'">'+(o.mine?'Управлять':'Откликнуться')+'</button>'+
       '<div class="resp">'+o.resp+' отклик'+(o.resp===1?'':'ов')+' · '+esc(agoTxt(o.ago))+'</div></div></article>';
   }).join(''):'<div class="empty"><b>Ничего не найдено</b>Попробуйте смягчить фильтры или очистить поиск.</div>';
   var pg='';
@@ -2291,11 +2665,10 @@ function renderHeroFeed(){
 var MC='';
 function renderMasters(){
   $('#masterList').innerHTML=MASTERS.filter(function(m){return !MC||m.c===MC;}).map(function(m,i){
-    var ini=m.n.split(' ').map(function(w){return w[0];}).join('').slice(0,2).toUpperCase();
     var st=starRow(Math.round(m.r));
     return '<button class="mst" data-m="'+MASTERS.indexOf(m)+'"><div class="mst-h">'+
-      '<span class="ava">'+esc(ini)+'</span><div><div class="mst-n">'+esc(m.n)+
-      (m.v?' <span class="vf" title="Паспорт проверен">'+vi('check')+'</span>':'')+'</div>'+
+      '<span class="ava photo"><img src="'+esc(m.img)+'" alt="" width="52" height="52" loading="lazy" decoding="async"></span><div><div class="mst-n">'+esc(m.n)+
+      (m.v?' <span class="vf" title="Демонстрационная отметка профиля">'+vi('check')+'</span>':'')+'</div>'+
       '<div class="mst-c">'+catIcon(m.c)+' '+esc(catName(m.c))+' · '+esc(m.city)+'</div></div></div>'+
       '<div class="rate"><span class="stars">'+st+'</span> '+m.r.toFixed(1)+' <span>· '+m.rv+' отзывов</span></div>'+
       '<div class="mst-f"><div class="mst-p">'+esc(m.p)+'<small>'+m.dn+' заказов · ответ '+m.rt+'</small></div>'+
@@ -2304,7 +2677,7 @@ function renderMasters(){
 }
 
 /* ---------- модалки ---------- */
-var lastFocus=null,lockY=0,pageLocked=false;
+var lastFocus=null,lockY=0,pageLocked=false,closeToken=0;
 function lockPage(){
   if(pageLocked)return;
   lockY=window.pageYOffset||document.documentElement.scrollTop||0;
@@ -2317,15 +2690,29 @@ function unlockPage(){
   document.body.style.removeProperty('--lock-top');pageLocked=false;
   document.documentElement.scrollTop=lockY;document.body.scrollTop=lockY;
 }
+function animateOverlayOut(o){
+  if(!o||(!o.classList.contains('on')&&!o.classList.contains('closing')))return;
+  o.classList.remove('on');o.classList.add('closing');
+  setTimeout(function(){o.classList.remove('closing');},300);
+}
 function openM(id){var o=$('#ovl'+id);if(!o){console.warn('нет модалки #ovl'+id);return;}
-  if(!$('.ovl.on'))lastFocus=document.activeElement;
-  $$('.ovl.on').forEach(function(x){x.classList.remove('on');});
-  o.classList.add('on');lockPage();
+  closeToken++;
+  if(!$('.ovl.on')&&!$('.ovl.closing'))lastFocus=document.activeElement;
+  $$('.ovl.on').forEach(function(x){if(x!==o)animateOverlayOut(x);});
+  o.classList.remove('closing');o.classList.add('on');lockPage();
+  if(id==='New')setBottomTab('new');
+  if(id==='Auth'){setBottomTab('cabinet');if(window.refreshCabinet)window.refreshCabinet();}
   var f=$('#ovl'+id+' .mdl-b input, #ovl'+id+' .mdl-b textarea, #ovl'+id+' .iconbtn');
-  if(f&&window.innerWidth>860)setTimeout(function(){try{f.focus();}catch(e){}},80);}
-function closeAll(){$$('.ovl').forEach(function(o){o.classList.remove('on');});
-  unlockPage();if(lastFocus&&lastFocus.focus)try{lastFocus.focus();}catch(e){}
-  if(window.liveFlush)try{window.liveFlush();}catch(e){}syncFixedInsets();}
+  if(f&&window.innerWidth>860)setTimeout(function(){try{f.focus();}catch(e){}},100);}
+function closeAll(){
+  var token=++closeToken,had=$$('.ovl.on');had.forEach(animateOverlayOut);
+  if(window.liveFlush)try{window.liveFlush();}catch(e){}
+  setTimeout(function(){
+    if(token!==closeToken||$('.ovl.on'))return;
+    unlockPage();if(lastFocus&&lastFocus.focus)try{lastFocus.focus();}catch(e){}
+    setBottomTab(scrollNavTab);syncFixedInsets();
+  },300);
+}
 document.addEventListener('click',function(e){
   if(e.target.closest('[data-splash]')){closeAll();if(window.showSplash)window.showSplash();return;}
   var op=e.target.closest('[data-open]');
@@ -2348,7 +2735,7 @@ document.addEventListener('click',function(e){
   var cp=e.target.closest('.copy');if(cp){copyText(cp.parentElement.querySelector('p').textContent,cp);}
 });
 var MODAL={neworder:'New',order:'Order',master:'Master',menu:'Menu',
-  ver:'Ver',policy:'Policy',consent:'Consent',auth:'Auth'};
+  ver:'Ver',policy:'Policy',consent:'Consent',terms:'Terms',cookies:'Cookies',legal:'Legal',auth:'Auth'};
 function cap(s){return MODAL[String(s).toLowerCase()]||s;}
 document.addEventListener('keydown',function(e){
   if(e.key==='Escape')closeAll();
@@ -2371,9 +2758,9 @@ function showOrder(id,focusMsg){
     '<dl class="kv"><dt>Бюджет</dt><dd>'+nf(o.price)+' ₽ · '+esc(o.pt)+'</dd>'+
     '<dt>Когда нужно</dt><dd>'+esc(o.when)+'</dd>'+
     '<dt>Требования</dt><dd>'+o.req.map(function(r){return esc(r);}).join(' · ')+'</dd>'+
-    '<dt>Заказчик</dt><dd>'+(o.ver?vi('check')+' Проверен (паспорт + телефон)':'Без верификации')+'</dd>'+
+    '<dt>Заказчик</dt><dd>'+(o.ver?vi('check')+' Профиль с демонстрационной отметкой':'Профиль без отметки')+'</dd>'+
     '<dt>Откликов</dt><dd>'+o.resp+'</dd></dl>'+
-    '<h4 style="font-size:15px;margin:18px 0 6px">Отклики мастеров</h4>'+
+    '<h4 style="font-size:15px;margin:18px 0 6px">Демонстрационные отклики</h4>'+
     (o.rs.length?o.rs.map(function(r){
       return '<div class="mrow"><span class="ava">'+esc(r.n[0])+'</span><div class="mrow-b">'+
       '<div class="mrow-n">'+esc(r.n)+' <span style="color:var(--vivid)"><svg class="vi" aria-hidden="true"><use href="#i-star"/></svg></span> '+r.r+'</div>'+
@@ -2381,35 +2768,46 @@ function showOrder(id,focusMsg){
       :'<p style="color:var(--t2);font-size:14.3px">Пока никто не откликнулся — вы будете первым.</p>')+
     '<div class="fg" style="margin-top:16px"><label for="oMsg">Ваш отклик</label>'+
     '<textarea class="inp" id="oMsg" rows="4" style="font-family:inherit" placeholder="Здравствуйте! Готов(а) взять заказ. Опыт… Цена… Когда могу начать…"></textarea></div>';
-  $('#oFoot').innerHTML='<button class="btn btn-p" id="oSend">Откликнуться</button>'+
-    '<button class="btn btn-o" data-close>Закрыть</button>';
-  $('#oSend').addEventListener('click',function(){
-    var v=$('#oMsg').value.trim();
-    if(v.length<10){$('#oMsg').classList.add('bad');toast('Напишите хотя бы пару предложений');return;}
-    o.resp++;o.replied=1;o.rs.push({n:'Вы',r:5.0,x:v.slice(0,140)});
-    closeAll();renderOrders();toast('Отклик отправлен заказчику ✓');});
+  if(o.mine){
+    var ownMsg=$('#oMsg');if(ownMsg&&ownMsg.parentNode)ownMsg.parentNode.remove();
+    $('#oFoot').innerHTML='<button class="btn btn-p" type="button" data-open="auth">Управлять в кабинете</button>'+
+      '<button class="btn btn-o" data-close>Закрыть</button>';
+  }else{
+    $('#oFoot').innerHTML='<button class="btn btn-p" id="oSend">Сохранить демо-отклик</button>'+
+      '<button class="btn btn-o" data-close>Закрыть</button>';
+    $('#oSend').addEventListener('click',function(){
+      var v=$('#oMsg').value.trim();
+      if(v.length<10){$('#oMsg').classList.add('bad');toast('Напишите хотя бы пару предложений');return;}
+      o.resp++;o.replied=1;o.rs.push({n:'Вы',r:5.0,x:v.slice(0,140)});
+      saveReply(o,v);updateCabinetBadge();
+      closeAll();renderOrders();toast('Демо-отклик сохранён только на устройстве ✓');});
+  }
   openM('Order');
-  if(focusMsg)setTimeout(function(){var m=$('#oMsg');if(m&&m.focus)m.focus();},140);
+  if(focusMsg&&!o.mine)setTimeout(function(){var m=$('#oMsg');if(m&&m.focus)m.focus();},140);
 }
 
 function showMaster(i){
   var m=MASTERS[i];if(!m)return;
   $('#mTitle').textContent=m.n;
-  $('#mBody').innerHTML='<div class="mst-h"><span class="ava">'+
-    esc(m.n.split(' ').map(function(w){return w[0];}).join('').slice(0,2).toUpperCase())+'</span>'+
-    '<div><div class="mst-n">'+esc(m.n)+(m.v?' <span class="vf">'+vi('check')+'</span>':'')+'</div>'+
+  $('#mBody').innerHTML='<div class="mst-h"><span class="ava photo">'+
+    '<img src="'+esc(m.img)+'" alt="Фото демонстрационного профиля '+esc(m.n)+'" width="52" height="52" decoding="async"></span>'+
+    '<div><div class="mst-n">'+esc(m.n)+(m.v?' <span class="vf" title="Демонстрационная отметка профиля">'+vi('check')+'</span>':'')+'</div>'+
     '<div class="mst-c">'+catIcon(m.c)+' '+esc(catName(m.c))+' · '+esc(m.city)+'</div></div></div>'+
     '<div class="rate"><span class="stars">'+starRow(Math.round(m.r))+'</span> '+m.r.toFixed(1)+
     ' <span>· '+m.rv+' отзывов · '+m.dn+' заказов</span></div>'+
     '<p style="color:var(--t2);font-size:15px">'+esc(m.ab)+'</p>'+
     '<dl class="kv"><dt>Стоимость</dt><dd>'+esc(m.p)+'</dd><dt>Скорость ответа</dt><dd>'+esc(m.rt)+'</dd>'+
-    '<dt>Документы</dt><dd>'+(m.v?'Паспорт проверен, работает по договору':'Без верификации')+'</dd></dl>'+
+    '<dt>Статус</dt><dd>'+(m.v?'Демонстрационная отметка — запросите документы перед сделкой':'Без отметки профиля')+'</dd></dl>'+
     '<div class="tags">'+m.sk.map(function(s){return '<span class="tag c">'+esc(s)+'</span>';}).join('')+'</div>'+
     '<h4 style="font-size:15px;margin:18px 0 6px">Отзывы</h4>'+
     m.rvs.map(function(r){return '<div class="mrow"><span class="ava">'+esc(r.n[0])+'</span><div class="mrow-b">'+
       '<div class="mrow-n">'+esc(r.n)+' <span style="color:var(--vivid)"><svg class="vi" aria-hidden="true"><use href="#i-star"/></svg></span> '+r.s+'</div>'+
       '<div class="mrow-t">'+esc(r.t)+'</div></div></div>';}).join('');
-  $('#mInvite').onclick=function(){closeAll();toast('Приглашение отправлено: '+m.n);};
+  var fav=$('#mFav');
+  function paintFav(){var on=isFavorite(i);fav.textContent=on?'★ В избранном':'☆ В избранное';fav.setAttribute('aria-pressed',on?'true':'false');}
+  paintFav();fav.onclick=function(){var added=toggleFavorite(i);paintFav();toast(added?'Добавлено в избранное':'Удалено из избранного');
+    if(window.refreshCabinet)window.refreshCabinet();};
+  $('#mInvite').onclick=function(){closeAll();toast('Демо-приглашение сохранено только на экране');};
   openM('Master');
 }
 
@@ -2422,14 +2820,15 @@ function submitNewOrder(e){
   mark('#nTitle','#eTitle',t.length<8);mark('#nDesc','#eDesc',d.length<20);mark('#nPrice','#ePrice',!(p>=100));
   if(!ok){toast('Проверьте отмеченные поля');return;}
   var date=$('#nDate').value,urg=$('#nUrgent').checked||/сегодня/i.test(date)?1:0;
-  ORDERS.unshift({id:Date.now()%100000,title:t,desc:d,cat:$('#nCat').value,city:$('#nCity').value,
-    price:p,pt:'ваш бюджет',ago:0,urg:urg,resp:0,ver:1,when:date,req:[date],rs:[],mine:1,replied:0,
-    co:'Вы (заказчик)'});
+  ORDERS.unshift({id:Date.now(),title:t,desc:d,cat:$('#nCat').value,city:$('#nCity').value,
+    price:p,pt:'ваш бюджет',ago:0,urg:urg,resp:0,ver:0,when:date,req:[date],rs:[],mine:1,replied:0,
+    status:'active',createdAt:new Date().toISOString(),co:'Вы (заказчик)'});
+  saveMyOrders();updateCabinetBadge();
   F.page=1;F.type='';$$('input[name=ftype]').forEach(function(r){r.checked=r.value==='';});
   $('#newForm').reset();$$('.inp.bad').forEach(function(x){x.classList.remove('bad');});
   $$('.err').forEach(function(x){x.style.display='none';});
   closeAll();renderOrders();renderHeroFeed();
-  toast('Заказ опубликован в ленте ✓');
+  toast('Демо-задача сохранена в ленте и кабинете ✓');
   $('#feed').scrollIntoView({behavior:'smooth'});
 }
 $('#newForm').addEventListener('submit',submitNewOrder);
@@ -2579,26 +2978,42 @@ $('#msgIn').addEventListener('input',calc);$('#minIn').addEventListener('input',
 
 /* ---------- навигация, скроллспай, нижнее меню ---------- */
 $('#burger').addEventListener('click',function(){openM('Menu');});
+var scrollNavTab='home';
+function setBottomTab(tab){
+  tab=tab||'home';
+  $$('.bn[data-tab]').forEach(function(b){
+    var on=b.getAttribute('data-tab')===tab;b.classList.toggle('on',on);
+    if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+  });
+}
+function tabForSection(id){
+  if(id==='feed'||id==='prices')return 'orders';
+  if(id==='masters')return 'masters';
+  return 'home';
+}
 $$('.bn[data-go]').forEach(function(b){b.addEventListener('click',function(){
   if(b.hasAttribute('data-open'))return;
+  setBottomTab(b.getAttribute('data-tab'));
   var el=document.getElementById(b.getAttribute('data-go'));
-  if(el)el.scrollIntoView({behavior:'smooth'});});});
-var secs=['top','cats','feed','masters','how','guide','demo'];
+  if(el)el.scrollIntoView({behavior:'smooth',block:'start'});});});
+var secs=['top','prices','how','reviews','pros','feed','masters','guide','demo','faq','cta'];
 var spyT;
-window.addEventListener('scroll',function(){clearTimeout(spyT);spyT=setTimeout(function(){
-  var y=window.scrollY+140,cur='top';
+function updateScrollSpy(){
+  var y=window.scrollY+Math.min(220,window.innerHeight*.3),cur='top';
   secs.forEach(function(id){var el=document.getElementById(id);
     if(el&&el.offsetTop<=y)cur=id;});
   $$('#nav a').forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+cur);});
-  $$('.bn[data-go]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-go')===cur);});
-},90);},{passive:true});
+  scrollNavTab=tabForSection(cur);
+  if(!$('.ovl.on')&&!$('.ovl.closing'))setBottomTab(scrollNavTab);
+}
+window.addEventListener('scroll',function(){clearTimeout(spyT);spyT=setTimeout(updateScrollSpy,70);},{passive:true});
 
 /* ---------- «живая» лента (имитация обновлений) ---------- */
 var LIVE=['Покрасить стены в детской, 18 м²','Отвезти 6 коробок по городу','Настроить таргет в ВК, тестовый бюджет',
  'Установить межкомнатные двери, 4 шт.','Помыть окна в офисе, 2 этаж','Собрать шкаф-купе по чертежу'];
 var livePending=false;
 /* модалки, которые не должны останавливать ленту */
-var PASSIVE=['ovlVer','ovlPolicy','ovlConsent'];
+var PASSIVE=['ovlVer','ovlPolicy','ovlConsent','ovlTerms','ovlCookies','ovlLegal'];
 setInterval(function(){
   if(document.hidden)return;
   var added=false;
@@ -2610,7 +3025,7 @@ setInterval(function(){
       cat:CATS[Math.floor(Math.random()*CATS.length)].id,
       city:['Москва','Санкт-Петербург','Казань','Удалённо'][Math.floor(Math.random()*4)],
       price:(Math.floor(Math.random()*60)+2)*1000,pt:'договорная',ago:0,urg:Math.random()<0.3?1:0,
-      resp:0,ver:Math.random()<0.6?1:0,when:'Обсуждается',req:[],rs:[],mine:0,replied:0,
+      resp:0,ver:Math.random()<0.6?1:0,when:'Обсуждается',req:[],rs:[],mine:0,replied:0,status:'active',
       co:CO[Math.floor(Math.random()*CO.length)]});
     added=true;
   }
@@ -2622,13 +3037,13 @@ setInterval(function(){
   livePending=false;
   if(added)renderHeroFeed();
   renderOrders();
-  $('#feedLive').textContent='онлайн · '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+  $('#feedLive').textContent='демо · обновлено '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
 },25000);
 /* досрочная перерисовка после закрытия модалки */
 window.liveFlush=function(){
   if(!livePending)return;livePending=false;
   renderHeroFeed();renderOrders();
-  $('#feedLive').textContent='онлайн · '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+  $('#feedLive').textContent='демо · обновлено '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
 };
 
 /* ---------- HH-микровзаимодействия ---------- */
@@ -2636,7 +3051,7 @@ window.liveFlush=function(){
 var hdrEl=$('.hdr');
 window.addEventListener('scroll',function(){hdrEl.classList.toggle('scrolled',window.scrollY>4);},{passive:true});
 
-/* 9.2 появление блоков при прокрутке (как у hh: fade + 14px снизу, 400мс, ease leopard) */
+/* 9.2 появление блоков при прокрутке: fade + 14px снизу, 400 мс */
 var io=null;
 if('IntersectionObserver' in window){
   io=new IntersectionObserver(function(en){
@@ -2702,7 +3117,8 @@ $('#sorts').addEventListener('click',function(e){
 /* ---------- Форма постановки задачи на первом экране ---------- */
 var BUDGET={'до 3 000 ₽':3000,'3 000 – 10 000 ₽':8000,'10 000 – 30 000 ₽':20000,'больше 30 000 ₽':45000};
 function publishTask(o){
-  ORDERS.unshift(o);
+  o.status=o.status||'active';o.createdAt=o.createdAt||new Date().toISOString();
+  ORDERS.unshift(o);saveMyOrders();updateCabinetBadge();
   F.page=1;F.type='';F.q='';F.cat='';F.city='';
   $$('#fCat option').forEach&&0;
   $('#fQ').value='';$('#fCat').value='';$('#fCity').value='';
@@ -2717,15 +3133,15 @@ $('#qForm').addEventListener('submit',function(e){
   err.classList.remove('on');
   /* 152-ФЗ ст. 9: без отдельного согласия данные не принимаем */
   if(!ag.checked){agErr.classList.add('on');ag.parentNode.classList.add('bad');
-    toast('Нужно согласие на обработку персональных данных');return;}
+    toast('Подтвердите локальное сохранение данных');return;}
   agErr.classList.remove('on');ag.parentNode.classList.remove('bad');
   if(window.logConsent)window.logConsent('task');
   var cat=$('#qCat').value,city=$('#qCity').value,bv=BUDGET[$('#qBudget').value]||0;
-  publishTask({id:Date.now()%100000,title:t,desc:t+' — детали уточню в чате с мастером.',
+  publishTask({id:Date.now(),title:t,desc:t+' — детали можно дополнить при повторном создании заявки.',
     cat:cat,city:city,price:bv||3000,pt:bv?'ваш бюджет':'бюджет обсуждается',ago:0,urg:1,resp:0,
-    ver:1,when:'Обсуждается',req:[city],rs:[],mine:1,replied:0,co:'Вы (заказчик)'});
+    ver:0,when:'Обсуждается',req:[city],rs:[],mine:1,replied:0,co:'Вы (заказчик)'});
   $('#qTitle').value='';
-  toast('Задача опубликована — ждём отклики');
+  toast('Демо-задача сохранена в этом браузере');
   $('#feed').scrollIntoView({behavior:'smooth'});
 });
 $('#qTitle').addEventListener('input',function(){if(this.value.trim().length>=8)$('#qErr').classList.remove('on');});
@@ -2745,9 +3161,9 @@ document.addEventListener('click',function(e){
 
 /* ---------- Отзывы ---------- */
 var REVS=[
- {n:'Ольга П.',c:'Москва',s:'Кухня ИКЕА',r:5,t:'Откликнулись четыре мастера за десять минут, выбрала по отзывам. '
+ {n:'Ольга П.',img:'assets/avatars/review-olga.jpg',c:'Москва',s:'Кухня ИКЕА',r:5,t:'Откликнулись четыре мастера за десять минут, выбрала по отзывам. '
    + 'Артём приехал вовремя, собрал за пять часов, врезал мойку и убрал мусор. Цена не изменилась.',d:'2 дня назад'},
- {n:'Денис С.',c:'Казань',s:'Электрика',r:5,t:'Текло под раковиной ночью. Нашёл мастера в 23:40, приехал через час. '
+ {n:'Денис С.',img:'assets/avatars/review-denis.jpg',c:'Казань',s:'Электрика',r:5,t:'Текло под раковиной ночью. Нашёл мастера в 23:40, приехал через час. '
    + 'Сделал аккуратно, показал, что именно сломалось, и дал гарантию на год.',d:'5 дней назад'},
  {n:'Наталья В.',c:'Санкт-Петербург',s:'Клининг после ремонта',r:5,t:'Боялась, что придётся переплачивать за «после ремонта». '
    + 'Цена была фиксированная, бригада из четырёх человек управилась за шесть часов. Окна без разводов.',d:'неделю назад'},
@@ -2759,7 +3175,9 @@ var REVS=[
    + 'Удобно, когда с ребёнком никуда не выехать.',d:'3 недели назад'}
 ];
 $('#revList').innerHTML=REVS.map(function(r){
-  return '<div class="rev rv"><div class="rev-h"><span class="rev-a">'+esc(r.n[0])+'</span>'+
+  var avatar=r.img?'<span class="rev-a photo"><img src="'+esc(r.img)+'" alt="" width="42" height="42" loading="lazy" decoding="async"></span>':
+    '<span class="rev-a">'+esc(r.n[0])+'</span>';
+  return '<div class="rev rv"><div class="rev-h">'+avatar+
     '<div><div class="rev-n">'+esc(r.n)+'</div><div class="rev-m">'+esc(r.c)+' · '+esc(r.d)+'</div></div></div>'+
     '<div class="rev-t">'+esc(r.t)+'</div>'+
     '<div class="rev-f"><span class="stars">'+starRow(r.r)+'</span> '+
@@ -2768,22 +3186,22 @@ $('#revList').innerHTML=REVS.map(function(r){
 
 /* ---------- FAQ ---------- */
 var FAQ=[
- ['Размещение задачи правда бесплатное?','Да. С заказчика мы не берём комиссию ни на одном этапе — ни за публикацию, '
-  + 'ни за отклики, ни за сделку. Платят только мастера, и только за продвинутые инструменты поиска клиентов.'],
- ['Как вы проверяете мастеров?','Проверяем паспорт и телефон, смотрим историю заказов и отзывы. '
-  + 'Мастер без верификации помечается в карточке — таких видно сразу.'],
- ['Когда я плачу?','После того, как работа выполнена и вы её приняли. Деньги переводите мастеру напрямую. '
-  + 'Предоплата — только по вашей доброй воле и только за материалы.'],
- ['Что если работа не понравится?','Не принимайте работу и напишите в поддержку: разбираем спор за 24 часа. '
-  + 'Задачу можно бесплатно переоткрыть — позовём других мастеров.'],
- ['Мой телефон увидят все мастера?','Нет. Переписка идёт во внутреннем чате, телефон открывается только тому исполнителю, '
-  + 'которого вы выбрали сами.'],
- ['Насколько точные цены на сайте?','Это медиана по выполненным заказам за месяц. Итоговую стоимость мастер называет в отклике: '
-  + 'она зависит от объёма, материалов и срочности.'],
- ['Я мастер — с меня берут комиссию?','Нет. Лента заказов бесплатная. Платными сделали только инструменты для тех, '
-  + 'кто хочет больше заказов: продвижение в ленте и гайд по поиску клиентов.'],
- ['Работаете в моём городе?','Москва, Санкт-Петербург, Казань, Екатеринбург, Новосибирск — и удалённо по всей стране. '
-  + 'Для IT, репетиторов и юристов город вообще не важен.']
+ ['Размещение задачи правда бесплатное?','В этой демонстрации — да: платежей и тарифов вообще нет, а задача сохраняется только на устройстве. '
+  + 'Условия рабочей версии, включая возможные тарифы, должны быть заранее раскрыты в оферте.'],
+ ['Как вы проверяете мастеров?','В этой демонстрации реальные документы не проверяются. В рабочей версии отметка может выдаваться только после проверки личности и необходимых допусков. '
+  + 'Даже отметка не заменяет самостоятельную проверку договора, квалификации и документов перед сделкой.'],
+ ['Когда я плачу?','В демо оплатить ничего нельзя. В предполагаемой модели стороны рассчитываются напрямую по своему договору, '
+  + 'а платформа не хранит данные карты и не принимает средства. Если модель изменится, правила и кассовые обязанности нужно пересмотреть.'],
+ ['Что если работа не понравится?','Зафиксируйте недостатки, договорённости и претензию исполнителю письменно. Права потребителя определяются законом и вашим договором. '
+  + 'Демо-платформа не принимает оплату, не удерживает деньги и не обещает возврат за исполнителя.'],
+ ['Мой телефон увидят все мастера?','В демо номер остаётся только в вашем браузере и никому не передаётся. В рабочей версии доступ к контактам '
+  + 'должен предоставляться только по описанному в политике сценарию и с надлежащим правовым основанием.'],
+ ['Насколько точные цены на сайте?','Цены и показатели в прототипе вымышлены и показывают формат интерфейса, а не рыночную статистику. '
+  + 'В рабочей версии итоговую стоимость стороны должны согласовать до начала работ.'],
+ ['Я мастер — с меня берут комиссию?','В демо комиссий и платных инструментов нет. До реального запуска любые тарифы, '
+  + 'автопродление и условия отказа должны быть раскрыты заранее и приняты пользователем.'],
+ ['Работаете в моём городе?','Нет: это статическая демонстрация без операционной службы. Города в карточках показывают, '
+  + 'как могли бы работать географические фильтры будущего сервиса.']
 ];
 $('#faqList').innerHTML=FAQ.map(function(f,i){
   return '<div class="fq'+(i?'':' on')+'"><button class="fq-q" type="button" aria-expanded="'+(i?'false':'true')+'">'+
@@ -2817,19 +3235,26 @@ window.addEventListener('resize',function(){clearTimeout(rszT);rszT=setTimeout(f
 
 renderOrders();renderHeroFeed();renderMasters();
 reveal($('#masterList'));
-countUp($('#stOrders'),12480+ORDERS.length,nf);
-countUp($('#stMasters'),38200,nf);
+countUp($('#stOrders'),ORDERS.length,nf);
+countUp($('#stMasters'),MASTERS.length,nf);
 syncSort(F.sort);
-$('#feedLive').textContent='онлайн · '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+$('#feedLive').textContent='демо · обновлено '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
 $$('.gp .prompt').forEach(function(p,i){p.classList.add('rv');p.style.setProperty('--i',String(i%4));});
 reveal($('.guide'));
 reveal($('.steps')?$('.steps').parentNode:null);
 /* =========================================================
-   ver 1.2 — ВЕРСИЯ, СПИСОК ИЗМЕНЕНИЙ, СОГЛАСИЯ, АККАУНТ
+   ver 1.3 — ВЕРСИЯ, ДОКУМЕНТЫ, ЛОКАЛЬНЫЙ ЛИЧНЫЙ КАБИНЕТ
    ========================================================= */
 (function(){
-var VER='1.2';
+var VER='1.3';
 var CHANGELOG=[
+ {v:'1.3',d:'2 декабря 2026',items:[
+   'Нижняя панель стала настоящей навигацией: активная вкладка меняется при нажатии и прокрутке',
+   'Личный кабинет хранит на устройстве заявки, отклики, избранных мастеров, профиль и журнал согласий',
+   'Добавлены экспорт и полное удаление локальных данных, загрузка локального фото профиля',
+   'У мастеров и демонстрационных авторов отзывов появились десять уникальных сгенерированных портретов',
+   'Правовой центр честно отделяет реализованное в демо от обязательных шагов перед запуском в РФ',
+   'Переходы модальных окон и появление блоков стали мягче; учтён режим уменьшения движения']},
  {v:'1.2',d:'2 декабря 2026',items:[
    'Полная адаптация интерфейса для iPhone и Android, включая горизонтальную ориентацию',
    'Корректные безопасные зоны вокруг Dynamic Island, вырезов и домашнего индикатора',
@@ -2874,8 +3299,9 @@ setTimeout(function(){
 /* ---------- согласие на cookie / локальное хранилище ---------- */
 function logConsent(where){
   var log=store.get('zp-consent-log',[]);
+  if(!Array.isArray(log))log=[];
   log.push({where:where,at:new Date().toISOString(),ver:VER});
-  store.set('zp-consent-log',log);
+  store.set('zp-consent-log',log.slice(-100));
 }
 window.logConsent=logConsent;   /* нужен обработчику формы задачи, который объявлен выше */
 (function(){
@@ -2916,24 +3342,195 @@ function maskPhone(v){
   return r;
 }
 function digits(v){return v.replace(/\D/g,'');}
+var activeCabTab='overview';
+function getProfile(){
+  var p=store.get('zp-profile',{});if(!p||typeof p!=='object')p={};
+  return {name:String(p.name||'Пользователь ЗаказПро').slice(0,60),city:String(p.city||'').slice(0,60),
+    role:p.role==='master'?'master':'customer',avatar:typeof p.avatar==='string'?p.avatar:''};
+}
+function profileInitials(name){
+  var a=String(name||'Пользователь').trim().split(/\s+/).filter(Boolean);
+  return (a.slice(0,2).map(function(x){return x[0];}).join('')||'П').toUpperCase();
+}
+function profileAvatar(p,cls){
+  cls=cls||'';
+  return p.avatar?'<span class="acc-avatar '+cls+'"><img src="'+esc(p.avatar)+'" alt="Фото профиля" width="72" height="72"></span>':
+    '<span class="acc-avatar '+cls+'">'+esc(profileInitials(p.name))+'</span>';
+}
+function fmtDate(v){
+  if(!v)return 'сейчас';var d=new Date(v);if(isNaN(d.getTime()))return 'недавно';
+  return d.toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+}
+function statusInfo(s){
+  return s==='done'?['Завершена','done']:s==='cancelled'?['Отменена','cancelled']:['Активна','active'];
+}
+function renderCabOverview(a,p){
+  var mine=ORDERS.filter(function(o){return o.mine;}),active=mine.filter(function(o){return o.status==='active';});
+  var replies=store.get('zp-my-replies',[]);if(!Array.isArray(replies))replies=[];
+  var favs=getFavorites();
+  var activity=[];
+  mine.forEach(function(o){activity.push({at:o.createdAt||a.at,title:'Заявка: '+o.title,meta:statusInfo(o.status)[0]});});
+  replies.forEach(function(r){activity.push({at:r.at,title:'Отклик: '+r.title,meta:'сохранён локально'});});
+  activity.sort(function(x,y){return String(y.at).localeCompare(String(x.at));});
+  return '<div class="cab-head">'+profileAvatar(p)+'<div class="cab-head-main"><h4>'+esc(p.name)+'</h4><p>'+esc(a.phone)+
+    (p.city?' · '+esc(p.city):'')+' · '+(p.role==='master'?'исполнитель':'заказчик')+'</p><span class="local-pill">Только на этом устройстве</span></div></div>'+
+    '<div class="cab-stats"><button type="button" data-cab-jump="orders"><b>'+mine.length+'</b><span>заявок</span></button>'+
+      '<button type="button" data-cab-jump="replies"><b>'+replies.length+'</b><span>откликов</span></button>'+
+      '<button type="button" data-cab-jump="favorites"><b>'+favs.length+'</b><span>избранных</span></button></div>'+
+    '<div class="demo-disclosure compact"><b>Демонстрационный кабинет.</b> '+active.length+' активных заявок. Данные ниже создаются только в браузере: '+
+      'реальных заказчиков, исполнителей, сообщений, SMS и платежей нет.</div>'+
+    '<div class="cab-section-title"><h4>Последняя активность</h4><button type="button" data-cab-jump="orders">Все заявки</button></div>'+
+    (activity.length?'<div class="activity-list">'+activity.slice(0,5).map(function(x){return '<div><span><b>'+esc(x.title)+
+      '</b><small>'+esc(x.meta)+'</small></span><time>'+esc(fmtDate(x.at))+'</time></div>';}).join('')+'</div>':
+      '<div class="empty-state"><b>Активности пока нет</b><p>Создайте задачу или сохраните отклик — они появятся здесь.</p><button class="btn btn-p btn-sm" type="button" data-cab-new>Создать задачу</button></div>');
+}
+function renderCabOrders(){
+  var mine=ORDERS.filter(function(o){return o.mine;});
+  if(!mine.length)return '<div class="empty-state"><b>У вас пока нет заявок</b><p>Новая демо-заявка сохранится на этом устройстве.</p>'+
+    '<button class="btn btn-p" type="button" data-cab-new>Разместить задачу</button></div>';
+  return '<div class="cab-section-title"><div><h4>Мои заявки</h4><p>'+mine.length+' · локальная демонстрация</p></div>'+
+    '<button type="button" data-cab-new>+ Новая</button></div><div class="app-list">'+mine.map(function(o){
+      var st=statusInfo(o.status),replies=Array.isArray(o.rs)?o.rs.length:0;
+      return '<article class="app-card"><div class="app-card-top"><div><span class="status '+st[1]+'">'+st[0]+'</span>'+
+        '<h4>'+esc(o.title)+'</h4><p>'+esc(o.city)+' · '+nf(Number(o.price)||0)+' ₽ · '+esc(o.when||'срок не указан')+'</p></div>'+
+        '<time>'+esc(fmtDate(o.createdAt))+'</time></div><p class="app-desc">'+esc(o.desc||'')+'</p>'+
+        '<div class="app-meta"><span>Откликов в демо: <b>'+replies+'</b></span><span>ID '+esc(String(o.id))+'</span></div>'+
+        '<div class="app-actions"><button class="btn btn-o btn-sm" type="button" data-cab-order="'+esc(String(o.id))+'">Открыть</button>'+
+        (o.status==='active'?'<button class="btn btn-o btn-sm" type="button" data-cab-order-status="'+esc(String(o.id))+'" data-status="done">Завершить</button>'+
+          '<button class="btn btn-o btn-sm danger" type="button" data-cab-order-status="'+esc(String(o.id))+'" data-status="cancelled">Отменить</button>':'')+
+        '<button class="btn btn-o btn-sm" type="button" data-cab-order-delete="'+esc(String(o.id))+'">Удалить</button></div></article>';
+    }).join('')+'</div>';
+}
+function renderCabReplies(){
+  var rows=store.get('zp-my-replies',[]);if(!Array.isArray(rows))rows=[];
+  if(!rows.length)return '<div class="empty-state"><b>Откликов пока нет</b><p>Откройте любую карточку в ленте и оставьте демо-отклик. Он не будет отправлен реальному человеку.</p>'+
+    '<button class="btn btn-o" type="button" data-cab-feed>Перейти к ленте</button></div>';
+  return '<div class="cab-section-title"><div><h4>Мои отклики</h4><p>Не отправлялись на сервер</p></div></div><div class="app-list">'+rows.map(function(r){
+    var exists=ORDERS.some(function(o){return String(o.id)===String(r.orderId);});
+    return '<article class="app-card"><div class="app-card-top"><div><span class="status active">Сохранён локально</span><h4>'+esc(r.title)+
+      '</h4><p>'+esc(r.city||'')+(r.price?' · '+nf(Number(r.price))+' ₽':'')+'</p></div><time>'+esc(fmtDate(r.at))+'</time></div>'+
+      '<p class="app-desc">'+esc(r.message||'')+'</p><div class="app-actions">'+(exists?'<button class="btn btn-o btn-sm" type="button" data-cab-order="'+esc(String(r.orderId))+'">Открыть задачу</button>':'')+
+      '<button class="btn btn-o btn-sm" type="button" data-cab-reply-delete="'+esc(String(r.orderId))+'">Удалить</button></div></article>';
+  }).join('')+'</div>';
+}
+function renderCabFavorites(){
+  var f=getFavorites();
+  if(!f.length)return '<div class="empty-state"><b>Избранное пусто</b><p>Откройте профиль мастера и нажмите «В избранное».</p>'+
+    '<button class="btn btn-o" type="button" data-cab-masters>Смотреть мастеров</button></div>';
+  return '<div class="cab-section-title"><div><h4>Избранные профили</h4><p>Вымышленные демонстрационные аккаунты</p></div></div><div class="fav-list">'+f.map(function(i){var m=MASTERS[i];
+    return '<article class="fav-card"><img src="'+esc(m.img)+'" alt="" width="54" height="54"><div><h4>'+esc(m.n)+'</h4>'+
+      '<p>'+esc(catName(m.c))+' · '+esc(m.city)+' · ★ '+m.r.toFixed(1)+'</p></div><button class="btn btn-o btn-sm" type="button" data-cab-master="'+i+'">Открыть</button>'+
+      '<button class="iconbtn" type="button" data-cab-fav-remove="'+i+'" aria-label="Удалить из избранного">×</button></article>';}).join('')+'</div>';
+}
+function renderCabProfile(a,p){
+  return '<div class="profile-edit"><div class="profile-photo-edit">'+profileAvatar(p,'large')+'<div><label class="btn btn-o btn-sm" for="cabAvatarInput">Выбрать фото</label>'+
+    '<input id="cabAvatarInput" type="file" accept="image/jpeg,image/png,image/webp" hidden><button class="link-btn" type="button" data-cab-avatar-clear>Удалить фото</button>'+
+    '<small>Фото уменьшается и хранится только в браузере.</small></div></div>'+
+    '<div class="profile-grid"><div class="fg"><label for="cabName">Имя или название</label><input class="inp" id="cabName" maxlength="60" value="'+esc(p.name)+'"></div>'+
+    '<div class="fg"><label for="cabCity">Город</label><input class="inp" id="cabCity" maxlength="60" value="'+esc(p.city)+'" placeholder="Например, Москва"></div>'+
+    '<div class="fg"><label for="cabRole">Роль</label><select class="sel" id="cabRole"><option value="customer"'+(p.role==='customer'?' selected':'')+'>Заказчик</option>'+
+      '<option value="master"'+(p.role==='master'?' selected':'')+'>Исполнитель</option></select></div>'+
+    '<div class="fg"><label>Телефон демо-аккаунта</label><input class="inp" value="'+esc(a.phone)+'" disabled></div></div>'+
+    '<div class="demo-disclosure compact">Изменения не подтверждают личность и не создают реальную учётную запись. Для боевой версии потребуется безопасный сервер и процедура проверки.</div>'+
+    '<button class="btn btn-p" type="button" data-cab-profile-save>Сохранить профиль</button></div>';
+}
+function renderCabPrivacy(){
+  var mine=ORDERS.filter(function(o){return o.mine;}),replies=store.get('zp-my-replies',[]),logs=store.get('zp-consent-log',[]);
+  if(!Array.isArray(replies))replies=[];if(!Array.isArray(logs))logs=[];
+  var snapshot={account:store.get('zp-acc',null),profile:getProfile(),orders:mine.map(safeOrder),replies:replies,favorites:getFavorites(),consents:logs};
+  var kb=Math.max(1,Math.round(JSON.stringify(snapshot).length/1024));
+  return '<div class="privacy-summary"><div><b>'+kb+' КБ</b><span>примерный объём</span></div><div><b>'+mine.length+'</b><span>заявок</span></div>'+
+    '<div><b>'+logs.length+'</b><span>записей согласия</span></div></div>'+
+    '<section class="privacy-card"><h4>Где находятся данные</h4><p>В localStorage этого браузера. Код демо не отправляет аккаунт, заявки, отклики или фото на сервер. '+
+      'Хостинг при выдаче статических файлов может вести собственные технические журналы.</p><div class="app-actions">'+
+      '<button class="btn btn-o" type="button" data-cab-export>Экспортировать JSON</button><button class="btn btn-o danger" type="button" data-cab-delete-all>Удалить всё локально</button></div></section>'+
+    '<section class="privacy-card"><h4>Документы и управление</h4><div class="legal-docs"><button class="btn btn-o btn-sm" type="button" data-doc="policy">Политика ПДн</button>'+
+      '<button class="btn btn-o btn-sm" type="button" data-doc="consent">Согласие</button><button class="btn btn-o btn-sm" type="button" data-doc="terms">Соглашение</button>'+
+      '<button class="btn btn-o btn-sm" type="button" data-doc="cookies">Локальное хранение</button></div></section>'+
+    '<section class="privacy-card"><h4>Последние записи согласий</h4>'+(logs.length?'<div class="activity-list">'+logs.slice(-5).reverse().map(function(x){return '<div><span><b>'+esc(x.where||'действие')+
+      '</b><small>версия '+esc(x.ver||'—')+'</small></span><time>'+esc(fmtDate(x.at))+'</time></div>';}).join('')+'</div>':'<p>Журнал пока пуст.</p>')+'</section>';
+}
+function renderCabinet(tab){
+  var a=store.get('zp-acc',null);if(!a)return;
+  var p=getProfile();activeCabTab=tab||activeCabTab||'overview';
+  var allowed=['overview','orders','replies','favorites','profile','privacy'];if(allowed.indexOf(activeCabTab)<0)activeCabTab='overview';
+  $$('#cabTabs [data-cab-tab]').forEach(function(b){var on=b.getAttribute('data-cab-tab')===activeCabTab;
+    b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false');b.setAttribute('tabindex',on?'0':'-1');});
+  var body=$('#cabBody');
+  body.innerHTML=activeCabTab==='orders'?renderCabOrders():activeCabTab==='replies'?renderCabReplies():activeCabTab==='favorites'?renderCabFavorites():
+    activeCabTab==='profile'?renderCabProfile(a,p):activeCabTab==='privacy'?renderCabPrivacy():renderCabOverview(a,p);
+  var sub={overview:'Обзор активности',orders:'Мои заявки и статусы',replies:'Мои отклики',favorites:'Избранные профили',profile:'Профиль',privacy:'Данные и правовая информация'};
+  $('#accSubtitle').textContent=sub[activeCabTab];
+}
+function syncAccountButton(a,p){
+  var b=$('#accBtn');if(!b)return;
+  b.classList.toggle('has-account',!!a);
+  b.innerHTML=a&&p.avatar?'<img class="hdr-avatar" src="'+esc(p.avatar)+'" alt="">':vi('user');
+}
 function accRender(){
-  var a=store.get('zp-acc',null),box=$('#accState');
+  var a=store.get('zp-acc',null),box=$('#accState'),panel=$('#cabinetPanel'),profile=getProfile();
   if(!box)return;
+  updateCabinetBadge();syncAccountButton(a,profile);
   if(a){
-    box.innerHTML='<div class="acc-on">'+
-      '<svg class="vi" aria-hidden="true"><use href="#i-check"/></svg>'+
-      '<span>Вы вошли как <b>'+esc(a.phone)+'</b></span></div>'+
-      '<button class="btn btn-o btn-blk" type="button" id="aOut">Выйти</button>';
-    $('#authStep1').style.display='none';
-    $('#authStep2').style.display='none';
-    $('#aOut').addEventListener('click',function(){
-      store.set('zp-acc',null);accRender();toast('Вы вышли из аккаунта');});
+    box.innerHTML='<div class="acc-on"><svg class="vi" aria-hidden="true"><use href="#i-check"/></svg>'+
+      '<span>Локальный демо-аккаунт <b>'+esc(a.phone)+'</b></span><button class="btn btn-o btn-sm" type="button" id="aOut">Выйти</button></div>';
+    $('#authStep1').style.display='none';$('#authStep2').style.display='none';panel.style.display='';
+    $('#accBtn').setAttribute('aria-label','Открыть личный кабинет');$('#accBtn').title='Личный кабинет';
+    renderCabinet(activeCabTab);
+    $('#aOut').addEventListener('click',function(){store.del('zp-acc');activeCabTab='overview';accRender();toast('Вы вышли; заявки остались на устройстве');});
   }else{
-    box.innerHTML='';
-    $('#authStep1').style.display='';
-    $('#authStep2').style.display='none';
+    box.innerHTML='';panel.style.display='none';$('#authStep1').style.display='';$('#authStep2').style.display='none';
+    $('#accSubtitle').textContent='Локальный вход без настоящей SMS';$('#accBtn').setAttribute('aria-label','Войти в демо-аккаунт');
   }
 }
+window.refreshCabinet=accRender;
+function findOrder(id){return ORDERS.filter(function(o){return String(o.id)===String(id);})[0]||null;}
+function clearDemoData(){
+  ['zp-acc','zp-profile','zp-my-orders','zp-my-replies','zp-favorites','zp-consent','zp-consent-log','zp-ver','zp-theme'].forEach(store.del);
+  try{window.location.reload();}catch(e){toast('Локальные данные удалены');}
+}
+function exportDemoData(){
+  var data={exportedAt:new Date().toISOString(),notice:'Локальный экспорт демонстрации ЗаказПро',account:store.get('zp-acc',null),
+    profile:getProfile(),orders:ORDERS.filter(function(o){return o.mine;}).map(safeOrder),replies:store.get('zp-my-replies',[]),
+    favorites:getFavorites().map(function(i){return {index:i,name:MASTERS[i].n};}),consents:store.get('zp-consent-log',[])};
+  var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='zakazpro-local-data-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},1000);toast('Экспорт подготовлен');
+}
+$('#cabTabs').addEventListener('click',function(e){var b=e.target.closest('[data-cab-tab]');if(!b)return;renderCabinet(b.getAttribute('data-cab-tab'));});
+$('#cabBody').addEventListener('click',function(e){
+  var b=e.target.closest('button,[data-cab-new],[data-cab-feed],[data-cab-masters]');if(!b)return;
+  var jump=b.getAttribute('data-cab-jump');if(jump){renderCabinet(jump);return;}
+  if(b.hasAttribute('data-cab-new')){openM('New');return;}
+  if(b.hasAttribute('data-cab-feed')){closeAll();setTimeout(function(){$('#feed').scrollIntoView({behavior:'smooth'});},320);return;}
+  if(b.hasAttribute('data-cab-masters')){closeAll();setTimeout(function(){$('#masters').scrollIntoView({behavior:'smooth'});},320);return;}
+  var oid=b.getAttribute('data-cab-order');if(oid){var oi=ORDERS.indexOf(findOrder(oid));if(oi>=0)showOrder(oi);return;}
+  var stid=b.getAttribute('data-cab-order-status');if(stid){var so=findOrder(stid);if(so){so.status=b.getAttribute('data-status');saveMyOrders();renderCabinet('orders');renderOrders();updateCabinetBadge();toast('Статус заявки обновлён');}return;}
+  var delid=b.getAttribute('data-cab-order-delete');if(delid){if(window.confirm&&!window.confirm('Удалить эту локальную заявку без возможности восстановления?'))return;
+    for(var i=ORDERS.length-1;i>=0;i--)if(String(ORDERS[i].id)===String(delid)&&ORDERS[i].mine)ORDERS.splice(i,1);
+    saveMyOrders();renderCabinet('orders');renderOrders();renderHeroFeed();updateCabinetBadge();toast('Заявка удалена');return;}
+  var rid=b.getAttribute('data-cab-reply-delete');if(rid){var rows=store.get('zp-my-replies',[]);rows=Array.isArray(rows)?rows.filter(function(r){return String(r.orderId)!==String(rid);}):[];
+    store.set('zp-my-replies',rows);var ro=findOrder(rid);if(ro)ro.replied=0;renderCabinet('replies');renderOrders();updateCabinetBadge();toast('Отклик удалён');return;}
+  var mi=b.getAttribute('data-cab-master');if(mi!==null){showMaster(+mi);return;}
+  var fi=b.getAttribute('data-cab-fav-remove');if(fi!==null){toggleFavorite(+fi);renderCabinet('favorites');toast('Удалено из избранного');return;}
+  if(b.hasAttribute('data-cab-avatar-clear')){var pp=getProfile();pp.avatar='';store.set('zp-profile',pp);accRender();toast('Фото удалено');return;}
+  if(b.hasAttribute('data-cab-profile-save')){var pp2=getProfile(),name=$('#cabName').value.trim();if(name.length<2){toast('Укажите имя не короче двух символов');return;}
+    pp2.name=name.slice(0,60);pp2.city=$('#cabCity').value.trim().slice(0,60);pp2.role=$('#cabRole').value==='master'?'master':'customer';store.set('zp-profile',pp2);accRender();toast('Профиль сохранён локально');return;}
+  if(b.hasAttribute('data-cab-export')){exportDemoData();return;}
+  if(b.hasAttribute('data-cab-delete-all')){if(window.confirm&&!window.confirm('Удалить аккаунт, заявки, отклики, фото, настройки и журнал согласий с этого устройства?'))return;clearDemoData();}
+});
+$('#cabBody').addEventListener('change',function(e){
+  if(e.target.id!=='cabAvatarInput'||!e.target.files||!e.target.files[0])return;
+  var file=e.target.files[0];if(file.size>8*1024*1024){toast('Выберите фото не больше 8 МБ');return;}
+  var reader=new FileReader();reader.onerror=function(){toast('Не удалось прочитать фото');};
+  reader.onload=function(){var img=new Image();img.onerror=function(){toast('Этот формат фото не поддерживается');};img.onload=function(){
+    var max=420,scale=Math.min(1,max/Math.max(img.width,img.height)),w=Math.max(1,Math.round(img.width*scale)),h=Math.max(1,Math.round(img.height*scale));
+    var cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(img,0,0,w,h);
+    var p=getProfile();p.avatar=cv.toDataURL('image/jpeg',.82);store.set('zp-profile',p);accRender();toast('Фото сохранено только на устройстве');
+  };img.src=String(reader.result);};reader.readAsDataURL(file);
+});
+var clearLocal=$('#clearLocalDemo');if(clearLocal)clearLocal.addEventListener('click',function(){
+  if(window.confirm&&!window.confirm('Удалить все локальные данные демонстрации?'))return;clearDemoData();});
 function aErr(msg){
   var e=$('#aErr');
   if(!msg){e.classList.remove('on');e.textContent='';return;}
@@ -2951,7 +3548,7 @@ $('#aSend').addEventListener('click',function(){
   if(d.length!==11){aErr('Введите номер полностью: +7 и 10 цифр');$('#aPhone').focus();return;}
   if(!$('#aAgree').checked){
     $('#aAgree').parentNode.classList.add('bad');
-    aErr('Нужно согласие на обработку персональных данных');return;}
+    aErr('Подтвердите локальное сохранение данных');return;}
   aErr('');
   logConsent('auth');
   /* Сервера и SMS-шлюза у статического сайта нет — код генерируется
@@ -2973,7 +3570,7 @@ function startResend(){
   clearInterval(reT);reLeft=60;
   var r=$('#aResend');
   function paint(){
-    if(reLeft<=0){r.innerHTML='Не пришёл код? <button type="button" id="aAgain">Отправить повторно</button>';
+    if(reLeft<=0){r.innerHTML='Нужен новый код? <button type="button" id="aAgain">Сгенерировать заново</button>';
       clearInterval(reT);return;}
     r.textContent='Повторная отправка через '+reLeft+' с';reLeft--;
   }
@@ -2984,7 +3581,7 @@ document.addEventListener('click',function(e){
   CODE=String(Math.floor(1000+Math.random()*9000));
   $('#aDemoCode').textContent=CODE;
   console.info('[ЗаказПро] демо-код подтверждения:',CODE);
-  startResend();toast('Код отправлен повторно');
+  startResend();toast('Новый демо-код создан');
 });
 function fillSmsCode(value,arr){
   var d=digits(value).slice(0,4);if(!d)return false;
@@ -3020,7 +3617,7 @@ $('#aVerify').addEventListener('click',function(){
   var got=$$('#authStep2 .cd').map(function(i){return i.value;}).join('');
   var e=$('#aCodeErr');
   if(got.length!==4){e.textContent='Введите все 4 цифры';e.classList.add('on');return;}
-  if(got!==CODE){e.textContent='Неверный код — проверьте SMS';e.classList.add('on');
+  if(got!==CODE){e.textContent='Неверный код — сверьтесь с блоком выше';e.classList.add('on');
     $$('#authStep2 .cd').forEach(function(i){i.value='';});
     $$('#authStep2 .cd')[0].focus();return;}
   e.classList.remove('on');
