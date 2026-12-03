@@ -128,6 +128,10 @@ const ok = (name, cond, extra = '') => {
   change($('#fSort'), 'new'); await sleep(340);
 
   console.log('\n3. МОДАЛКИ');
+  // Окно обновления может открыться по таймеру во время длинной группы фильтров.
+  // В браузере оно перекрывает меню; для изолированной проверки закрываем его.
+  if ($('#ovlVer').classList.contains('on')) { click($('#ovlVer [data-close]')); await sleep(320); }
+  window.localStorage.setItem('zp-ver', JSON.stringify('1.5'));
   click($('#burger')); await sleep(60);
   ok('бургер открывает меню', $('#ovlMenu').classList.contains('on'));
   click($('#ovlMenu [data-close]')); await sleep(60);
@@ -600,11 +604,11 @@ const ok = (name, cond, extra = '') => {
   ok('спрайт не занимает места', /\.sprite\{position:absolute;width:0;height:0/.test(cssAll));
 }
 
-console.log('\n20. VER 1.4: МОБИЛЬНАЯ ВЕРСИЯ, ПРАВО, ДВА ЛОКАЛЬНЫХ КАБИНЕТА');
+console.log('\n20. VER 1.5: МОБИЛЬНАЯ ВЕРСИЯ, ПРАВО, ДВА ЛОКАЛЬНЫХ КАБИНЕТА');
 {
   // --- версия и список изменений
-  ok('в подвале указана версия 1.4', $('#fVer').textContent === 'ver 1.4', $('#fVer').textContent);
-  ok('версия 1.4 продублирована в метаданных приложения', $('meta[name="application-version"]').getAttribute('content') === '1.4');
+  ok('в подвале указана версия 1.5', $('#fVer').textContent === 'ver 1.5', $('#fVer').textContent);
+  ok('версия 1.5 продублирована в метаданных приложения', $('meta[name="application-version"]').getAttribute('content') === '1.5');
   ok('список изменений отрисован', $$('#clList .cl li').length >= 6,
      String($$('#clList .cl li').length));
   ok('в списке есть заголовок ver 1.2', /ver 1\.2/.test($('#clList').textContent));
@@ -637,7 +641,7 @@ console.log('\n20. VER 1.4: МОБИЛЬНАЯ ВЕРСИЯ, ПРАВО, ДВА 
   click($('#cAll')); await sleep(60);
   ok('после принятия баннер скрыт', !$('#cbar').classList.contains('on'));
   ok('ознакомление записано с датой и версией',
-     JSON.parse(window.localStorage.getItem('zp-consent')).ver === '1.4' &&
+     JSON.parse(window.localStorage.getItem('zp-consent')).ver === '1.5' &&
      !!JSON.parse(window.localStorage.getItem('zp-consent')).at);
 
   // --- юридические документы
@@ -857,7 +861,7 @@ console.log('\n20. VER 1.4: МОБИЛЬНАЯ ВЕРСИЯ, ПРАВО, ДВА 
   ok('выход не удаляет заявки пользователя', (JSON.parse(window.localStorage.getItem('zp-my-orders')) || []).length >= 3);
 }
 
-console.log('\n21. VER 1.4: НАВИГАЦИЯ, ПОРТРЕТЫ, ПРАВОВАЯ ПРОЗРАЧНОСТЬ');
+console.log('\n21. VER 1.5: НАВИГАЦИЯ, ПОРТРЕТЫ, ПРАВОВАЯ ПРОЗРАЧНОСТЬ');
 {
   const avatarDir = path.join(root, 'assets', 'avatars');
   const avatarFiles = fs.readdirSync(avatarDir).filter(f => /\.jpg$/i.test(f)).sort();
