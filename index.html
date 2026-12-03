@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#d6001c">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="ЗаказПро — интерактивная демонстрация интерфейса сервиса заказов и мастеров. Данные форм сохраняются только в браузере; реальных заказов, SMS и платежей нет.">
-<meta name="application-version" content="1.4">
+<meta name="application-version" content="1.5">
 <meta name="format-detection" content="telephone=no">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1243,7 +1243,7 @@ body.cookie-visible .stick{display:none!important}
 }
 @media (max-width:380px){.cab-stats,.privacy-summary{grid-template-columns:1fr}.cab-stats button,.privacy-summary>div{text-align:center}.cab-head{flex-direction:column}.profile-photo-edit{flex-direction:column}.activity-list>div{align-items:flex-start;flex-wrap:wrap}.activity-list time{width:100%}}
 
-/* ---------- 37. ДВА КАБИНЕТА, ФИНАНСЫ И КОНТРАСТ (ver 1.4) ---------- */
+/* ---------- 37. ДВА КАБИНЕТА, ФИНАНСЫ И КОНТРАСТ (ver 1.5) ---------- */
 [data-theme="dark"] .bn.on,[data-theme="dark"] .chip.on{background:#fff8f9;color:#a80017}
 [data-theme="dark"] .bn.on .bn-badge{background:#a80017;color:#fff}
 [data-theme="dark"] .inp,[data-theme="dark"] .sel{border-color:var(--line);color:var(--t1)}
@@ -2536,7 +2536,7 @@ var CO=['Частное лицо','ООО «Ремстрой Групп»','ИП
   'Автосервис «Поршень»','ИП Дорохова М. С.','ООО «ЧистоДом»','Семья Ивановых','ООО «Аврора Логистик»',
   'Школа «Знание»','УК «Новый квартал»'];
 var ENTITY_LABELS={person:'Физлицо',self:'Самозанятый',ip:'ИП',ooo:'ООО',legal:'Юрлицо'};
-function entityFromName(name){name=String(name||'').trim();if(/^ООО\b/i.test(name))return 'ooo';if(/^ИП\b/i.test(name))return 'ip';if(/^(УК|Школа|Студия|Автосервис|Салон)\b/i.test(name))return 'legal';return 'person';}
+function entityFromName(name){name=String(name||'').trim();if(/^ООО(?:\s|«|$)/i.test(name))return 'ooo';if(/^ИП(?:\s|$)/i.test(name))return 'ip';if(/^(?:УК|Школа|Студия|Автосервис|Салон)(?:\s|«|$)/i.test(name))return 'legal';return 'person';}
 function entityLabel(type){return ENTITY_LABELS[type]||ENTITY_LABELS.person;}
 var ORDERS=[];
 (function(){for(var i=0;i<SEED.length;i++){var s=SEED[i];
@@ -3351,12 +3351,12 @@ $$('.gp .prompt').forEach(function(p,i){p.classList.add('rv');p.style.setPropert
 reveal($('.guide'));
 reveal($('.steps')?$('.steps').parentNode:null);
 /* =========================================================
-   ver 1.4 — ДВА КАБИНЕТА, СТАТИСТИКА И ФИНАНСОВЫЙ СИМУЛЯТОР
+   ver 1.5 — ДВА КАБИНЕТА, СТАТИСТИКА И ФИНАНСОВЫЙ СИМУЛЯТОР
    ========================================================= */
 (function(){
-var VER='1.4';
+var VER='1.5';
 var CHANGELOG=[
- {v:'1.4',d:'2 декабря 2026',items:[
+ {v:'1.5',d:'3 декабря 2026',items:[
    'Добавлен заметный переключатель кабинетов заказчика и исполнителя с отдельными рабочими разделами',
    'Профиль показывает форму регистрации: физлицо, самозанятый, ИП, ООО или другое юрлицо',
    'Заказчик видит оборот, количество и структуру заявок, пополняет демо-баланс без комиссии и резервирует бюджет',
