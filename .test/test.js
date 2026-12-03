@@ -26,6 +26,12 @@ window.matchMedia = window.matchMedia || function () { return { matches: false }
 
 const $ = s => document.querySelector(s);
 const norm = t => String(t).replace(/[\u00a0\u202f\u2009]/g, ' ');
+const luminance = hex => {
+  const rgb = hex.replace('#','').match(/../g).map(x => parseInt(x, 16) / 255)
+    .map(x => x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4);
+  return .2126 * rgb[0] + .7152 * rgb[1] + .0722 * rgb[2];
+};
+const contrast = (a,b) => { const x=luminance(a), y=luminance(b); return (Math.max(x,y)+.05)/(Math.min(x,y)+.05); };
 const $$ = s => [...document.querySelectorAll(s)];
 const click = el => el.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true }));
 const type = (el, v) => { el.value = v; el.dispatchEvent(new window.Event('input', { bubbles: true })); };
@@ -141,7 +147,7 @@ const ok = (name, cond, extra = '') => {
   ok('клик по заказу открывает карточку', $('#ovlOrder').classList.contains('on'));
   ok('в карточке есть бюджет', /\d[\d ]* ₽/.test($('#oBody').textContent));
   ok('в карточке есть требования', /Требования/.test($('#oBody').textContent));
-  type($('#oMsg'), 'к'); 
+  type($('#oMsg'), 'к');
   click($('#oSend')); await sleep(60);
   ok('короткий отклик не проходит валидацию', $('#ovlOrder').classList.contains('on') && $('#oMsg').classList.contains('bad'));
   const before = $$('#orderList .ord')[0].textContent;
@@ -288,6 +294,7 @@ const ok = (name, cond, extra = '') => {
   ok('есть кнопка «Откликнуться»', !!c0.querySelector('.ord-act'));
   ok('есть строка заказчика', !!c0.querySelector('.ord-co') && c0.querySelector('.ord-co').textContent.trim().length > 4,
      c0.querySelector('.ord-co') && c0.querySelector('.ord-co').textContent);
+  ok('у заказчика показана форма регистрации', !!c0.querySelector('.ord-co .entity-pill'));
   ok('есть мета-строка с категорией и сроком', /·/.test(c0.querySelector('.ord-meta').textContent));
   ok('чипы-теги вместо старых эмодзи-меток', c0.querySelectorAll('.tag').length >= 1);
   ok('в ленте нет вложенных <button> внутри <button>', !$('#orderList button.ord'));
@@ -425,7 +432,16 @@ const ok = (name, cond, extra = '') => {
   ok('аватары мастеров — красный градиент', /\.ava\{[^}]*linear-gradient\(135deg,#ff3340,#9c0013\)/.test(cssAll));
   ok('калькулятор — красный градиент', /\.calc-out\{[^}]*background:var\(--grad-red\)/.test(cssAll));
   ok('белая кнопка на красном (.btn-w) существует', /\.btn-w\{background:#fff;color:var\(--red\)\}/.test(cssAll));
-  ok('в тёмной теме градиент тоже красный', /\[data-theme="dark"\][^}]*--grad-red:radial-gradient\(125% 105% at 50% -12%,#7a0010/.test(cssAll));
+  ok('в тёмной теме градиент тоже красный', /\[data-theme="dark"\][^}]*--grad-red:radial-gradient\(125% 105% at 50% -12%,#850013/.test(cssAll));
+  ok('в ночной теме усилен контраст основного и вторичного текста',
+     /--t1:#fff8f9; --t2:#e2c8cc; --t3:#b9959b/.test(cssAll));
+  ok('даже приглушённый текст ночной темы проходит WCAG AA на карточках',
+     contrast('#b9959b','#1d1416') >= 4.5, contrast('#b9959b','#1d1416').toFixed(2));
+  ok('белые карточки героя заменены адаптивной поверхностью темы',
+     /\.hero-card\{background:var\(--surface\)/.test(cssAll) && /\.qform\{background:var\(--surface\)/.test(cssAll) &&
+     /\.stat\{background:var\(--surface\)/.test(cssAll) && /\.sb\{[^}]*background:var\(--surface\)/.test(cssAll));
+  ok('для ночной темы отдельно настроены поля и выбранные вкладки',
+     /\[data-theme="dark"\] \.inp/.test(cssAll) && /\[data-theme="dark"\] \.bn\.on/.test(cssAll));
   ok('meta theme-color красный', $('meta[name=theme-color]').getAttribute('content') === '#d6001c',
      $('meta[name=theme-color]').getAttribute('content'));
   const hdr = $('.hdr');
@@ -529,9 +545,12 @@ const ok = (name, cond, extra = '') => {
   ok('категория предзаполнена', $('#nCat').value === $$('#catGrid .cat')[1].getAttribute('data-price'), $('#nCat').value);
   click($('#ovlNew [data-close]')); await sleep(60);
 
-  // кнопка «я мастер»
+  // кнопка «я мастер» сразу показывает нужный кабинет, а не прячет его внизу страницы
   click($('#qPro')); await sleep(80);
-  ok('кнопка «я мастер» ведёт в раздел мастеров', $('#toast').classList.contains('on'), $('#toast').textContent);
+  ok('кнопка «я мастер» открывает вход в кабинет исполнителя',
+     $('#ovlAuth').classList.contains('on') && /исполнителя/i.test($('#accSubtitle').textContent));
+  click($('#ovlAuth [data-close]')); await sleep(340);
+  window.localStorage.removeItem('zp-intended-role');
 
   console.log('\n19. SVG-ИКОНКИ ВМЕСТО ЭМОДЗИ');
 {
@@ -581,10 +600,11 @@ const ok = (name, cond, extra = '') => {
   ok('спрайт не занимает места', /\.sprite\{position:absolute;width:0;height:0/.test(cssAll));
 }
 
-console.log('\n20. VER 1.3: МОБИЛЬНАЯ ВЕРСИЯ, ПРАВО, ЛОКАЛЬНЫЙ АККАУНТ');
+console.log('\n20. VER 1.4: МОБИЛЬНАЯ ВЕРСИЯ, ПРАВО, ДВА ЛОКАЛЬНЫХ КАБИНЕТА');
 {
   // --- версия и список изменений
-  ok('в подвале указана версия 1.3', $('#fVer').textContent === 'ver 1.3', $('#fVer').textContent);
+  ok('в подвале указана версия 1.4', $('#fVer').textContent === 'ver 1.4', $('#fVer').textContent);
+  ok('версия 1.4 продублирована в метаданных приложения', $('meta[name="application-version"]').getAttribute('content') === '1.4');
   ok('список изменений отрисован', $$('#clList .cl li').length >= 6,
      String($$('#clList .cl li').length));
   ok('в списке есть заголовок ver 1.2', /ver 1\.2/.test($('#clList').textContent));
@@ -617,7 +637,7 @@ console.log('\n20. VER 1.3: МОБИЛЬНАЯ ВЕРСИЯ, ПРАВО, ЛОК�
   click($('#cAll')); await sleep(60);
   ok('после принятия баннер скрыт', !$('#cbar').classList.contains('on'));
   ok('ознакомление записано с датой и версией',
-     JSON.parse(window.localStorage.getItem('zp-consent')).ver === '1.3' &&
+     JSON.parse(window.localStorage.getItem('zp-consent')).ver === '1.4' &&
      !!JSON.parse(window.localStorage.getItem('zp-consent')).at);
 
   // --- юридические документы
@@ -698,26 +718,134 @@ console.log('\n20. VER 1.3: МОБИЛЬНАЯ ВЕРСИЯ, ПРАВО, ЛОК�
   ok('журнал подтверждений содержит auth',
      (JSON.parse(window.localStorage.getItem('zp-consent-log')) || []).some(x => x.where === 'auth'));
 
-  // --- полноценный локальный кабинет
+  // --- полноценный локальный кабинет заказчика
   ok('панель кабинета показана после входа', $('#cabinetPanel').style.display !== 'none');
-  ok('в кабинете 6 разделов', $$('#cabTabs [data-cab-tab]').length === 6,
+  ok('переключатель явно показывает заказчика и исполнителя',
+     $$('#cabRoleSwitch [data-cab-role]').length === 2 && /Я заказчик/.test($('#cabRoleSwitch').textContent) && /Я исполнитель/.test($('#cabRoleSwitch').textContent));
+  ok('в кабинете заказчика 7 разделов', $$('#cabTabs [data-cab-tab]').length === 7,
      String($$('#cabTabs [data-cab-tab]').length));
   click($('[data-cab-tab="orders"]')); await sleep(60);
   ok('раздел «Мои заявки» показывает сохранённые заявки', $$('#cabBody .app-card').length >= 3,
      String($$('#cabBody .app-card').length));
   ok('заявки переживают работу интерфейса в localStorage',
      (JSON.parse(window.localStorage.getItem('zp-my-orders')) || []).length >= 3);
-  click($('[data-cab-tab="replies"]')); await sleep(60);
-  ok('раздел откликов показывает локальный отклик', $$('#cabBody .app-card').length >= 1 &&
-     /Не отправлялись на сервер/.test($('#cabBody').textContent));
+
+  // профиль и форма регистрации
+  click($('[data-cab-tab="profile"]')); await sleep(60);
+  type($('#cabName'), 'ООО Тестовый заказчик');
+  type($('#cabCity'), 'Казань');
+  change($('#cabEntityType'), 'ooo');
+  type($('#cabInn'), '1650001234');
+  type($('#cabActivity'), 'Ремонт и обслуживание офисов');
+  click($('[data-cab-profile-save]')); await sleep(60);
+  const savedProfile = JSON.parse(window.localStorage.getItem('zp-profile'));
+  ok('профиль сохраняет имя и форму регистрации',
+     savedProfile.name === 'ООО Тестовый заказчик' && savedProfile.entityType === 'ooo' && savedProfile.inn === '1650001234');
+
+  // баланс заказчика: пополнение 1:1 и резерв бюджета
+  click($('[data-cab-tab="finance"]')); await sleep(60);
+  ok('в балансе заказчика явно указано пополнение без комиссии', /без комиссии/i.test($('#cabBody').textContent));
+  type($('#customerTopupAmount'), '30000');
+  click($('[data-finance-customer-topup]')); await sleep(60);
+  let finance = JSON.parse(window.localStorage.getItem('zp-finance'));
+  ok('30 000 ₽ зачисляются заказчику ровно 1:1',
+     finance.customerBalance === 30000 && finance.customerDeposited === 30000,
+     JSON.stringify(finance));
+  click($('[data-cab-tab="orders"]')); await sleep(60);
+  const fundButton = $('[data-cab-fund-order]');
+  ok('у незарезервированной заявки есть действие бюджета', !!fundButton);
+  click(fundButton); await sleep(60);
+  finance = JSON.parse(window.localStorage.getItem('zp-finance'));
+  ok('бюджет заявки переносится из доступного баланса в резерв',
+     finance.customerReserved > 0 && finance.customerBalance < 30000,
+     JSON.stringify(finance));
+  const reserveBeforeNew = finance.customerReserved;
+  click($('.hdr [data-open="newOrder"]')); await sleep(80);
+  type($('#nTitle'), 'Автоматически зарезервированный заказ');
+  type($('#nDesc'), 'Проверяем обязательное резервирование бюджета зарегистрированного заказчика при публикации.');
+  type($('#nPrice'), '5000');
+  click($('#nSubmit')); await sleep(100);
+  const fundedOrder = (JSON.parse(window.localStorage.getItem('zp-my-orders')) || []).find(o => o.title === 'Автоматически зарезервированный заказ');
+  finance = JSON.parse(window.localStorage.getItem('zp-finance'));
+  ok('новая заявка зарегистрированного заказчика автоматически резервирует весь бюджет',
+     fundedOrder && fundedOrder.funded === 5000 && finance.customerReserved === reserveBeforeNew + 5000,
+     JSON.stringify({ fundedOrder, finance }));
+  click($('#accBtn')); await sleep(80);
+  click($(`[data-cab-pay-customer="${fundedOrder.id}"]`)); await sleep(60);
+  ok('заказчик может зафиксировать оплату из ранее созданного резерва', $('#ovlPayment').classList.contains('on'));
+  $('#paymentConfirm').checked = true;
+  $('#paymentForm').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
+  await sleep(420);
+  const paidOrder = (JSON.parse(window.localStorage.getItem('zp-my-orders')) || []).find(o => o.id === fundedOrder.id);
+  finance = JSON.parse(window.localStorage.getItem('zp-finance'));
+  ok('оплата из баланса погашает резерв и завершает заявку',
+     paidOrder && paidOrder.paymentStatus === 'paid' && paidOrder.status === 'done' && finance.customerReserved === reserveBeforeNew,
+     JSON.stringify({ paidOrder, finance }));
+  click($('[data-cab-tab="analytics"]')); await sleep(60);
+  ok('статистика заказчика показывает оборот, средний бюджет и критерии',
+     /оборот бюджетов/i.test($('#cabBody').textContent) && /средний бюджет/i.test($('#cabBody').textContent) && /категориям/i.test($('#cabBody').textContent));
   click($('[data-cab-tab="favorites"]')); await sleep(60);
   ok('избранный мастер показан с уникальным фото', $$('#cabBody .fav-card').length === 1 &&
      /^assets\/avatars\//.test($('#cabBody .fav-card img').getAttribute('src')));
-  click($('[data-cab-tab="profile"]')); await sleep(60);
-  type($('#cabName'), 'Тестовый пользователь');
-  type($('#cabCity'), 'Казань');
-  click($('[data-cab-profile-save]')); await sleep(60);
-  ok('профиль сохраняется локально', JSON.parse(window.localStorage.getItem('zp-profile')).name === 'Тестовый пользователь');
+
+  // отдельный кабинет исполнителя
+  click($('#cabRoleSwitch [data-cab-role="master"]')); await sleep(80);
+  ok('переключение открывает обзор исполнителя',
+     $('#cabRoleSwitch [data-cab-role="master"]').classList.contains('on') && /Кабинет исполнителя/.test($('#cabBody').textContent));
+  ok('у исполнителя свои 7 вкладок',
+     $$('#cabTabs [data-cab-tab]').length === 7 && !!$('[data-cab-tab="jobs"]') && !!$('[data-cab-tab="replies"]'));
+  click($('[data-cab-tab="replies"]')); await sleep(60);
+  ok('раздел исполнителя показывает локальный отклик', $$('#cabBody .app-card').length >= 1 &&
+     /не отправлялись на сервер/i.test($('#cabBody').textContent));
+  const acceptJob = $('[data-cab-job-accept]');
+  ok('из отклика можно добавить заказ в работу', !!acceptJob);
+  click(acceptJob); await sleep(60);
+  ok('заказ появился в работе исполнителя',
+     (JSON.parse(window.localStorage.getItem('zp-master-jobs')) || []).length === 1 && $$('#cabBody .app-card').length === 1);
+  const payJob = $('[data-cab-pay-master]');
+  click(payJob); await sleep(60);
+  ok('у исполнителя открывается форма фиксации оплаты', $('#ovlPayment').classList.contains('on'));
+  ok('форма объясняет двухстороннюю фиксацию и спор при несовпадении',
+     /Заказчик указывает/.test($('#ovlPayment').textContent) && /Исполнитель подтверждает/.test($('#ovlPayment').textContent) && /спор/.test($('#ovlPayment').textContent));
+  change($('#paymentMethod'), 'cash');
+  $('#paymentConfirm').checked = true;
+  $('#paymentForm').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
+  await sleep(420);
+  finance = JSON.parse(window.localStorage.getItem('zp-finance'));
+  ok('наличная оплата входит в оборот исполнителя и журнал',
+     finance.masterEarned > 0 && finance.masterCash > 0 && finance.transactions.some(t => t.kind === 'cash'),
+     JSON.stringify(finance));
+
+  // переход через бесплатный порог: 9 500 + 2 000, комиссия только с превышения 1 500 ₽
+  finance.masterEarned = 9500; finance.masterBalance = 0; finance.masterDebt = 0; finance.masterCommission = 0;
+  window.localStorage.setItem('zp-finance', JSON.stringify(finance));
+  const jobsForThreshold = JSON.parse(window.localStorage.getItem('zp-master-jobs')) || [];
+  jobsForThreshold.push({ id:'job-threshold', orderId:'threshold', title:'Заказ для проверки порога', city:'Казань', cat:'remont',
+    price:2000, customer:'ООО Проверка', customerType:'ooo', status:'accepted', paidAmount:0, paymentMethod:'', acceptedAt:new Date().toISOString() });
+  window.localStorage.setItem('zp-master-jobs', JSON.stringify(jobsForThreshold));
+  click($('[data-cab-tab="jobs"]')); await sleep(60);
+  click($('[data-cab-pay-master="job-threshold"]')); await sleep(60);
+  change($('#paymentMethod'), 'cash'); $('#paymentConfirm').checked = true;
+  $('#paymentForm').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
+  await sleep(420);
+  finance = JSON.parse(window.localStorage.getItem('zp-finance'));
+  ok('после порога комиссия равна 30% только от превышения',
+     finance.masterEarned === 11500 && finance.masterCommission === 450 && finance.masterDebt === 450,
+     JSON.stringify(finance));
+  click($('[data-cab-tab="finance"]')); await sleep(60);
+  type($('#masterWithdrawAmount'), '100'); click($('[data-finance-withdraw]')); await sleep(40);
+  ok('при задолженности учебный вывод заблокирован', /Сначала погасите/.test($('#toast').textContent));
+  type($('#masterTopupAmount'), '450'); click($('[data-finance-master-topup]')); await sleep(60);
+  finance = JSON.parse(window.localStorage.getItem('zp-finance'));
+  ok('пополнение исполнителя сначала полностью гасит комиссию с наличных',
+     finance.masterDebt === 0 && finance.masterBalance === 0, JSON.stringify(finance));
+  ok('тариф показывает бесплатные отклики, порог 10 000 ₽ и 30%',
+     /0 ₽/.test($('#cabBody').textContent) && /10 000 ₽/.test(norm($('#cabBody').textContent)) && /30%/.test($('#cabBody').textContent));
+  ok('формула комиссии применяется только к превышению порога',
+     /taxableAfter-taxableBefore/.test(html) && /COMMISSION_RATE=\.30/.test(html));
+  click($('[data-cab-tab="analytics"]')); await sleep(60);
+  ok('статистика исполнителя показывает доход, средний чек и наличные',
+     /подтверждённый оборот/i.test($('#cabBody').textContent) && /средний чек/i.test($('#cabBody').textContent) && /наличными/i.test($('#cabBody').textContent));
   click($('[data-cab-tab="privacy"]')); await sleep(60);
   ok('в разделе данных есть экспорт и полное удаление', !!$('[data-cab-export]') && !!$('[data-cab-delete-all]'));
   ok('в кабинете видны четыре правовых документа', $$('#cabBody [data-doc]').length === 4,
@@ -729,7 +857,7 @@ console.log('\n20. VER 1.3: МОБИЛЬНАЯ ВЕРСИЯ, ПРАВО, ЛОК�
   ok('выход не удаляет заявки пользователя', (JSON.parse(window.localStorage.getItem('zp-my-orders')) || []).length >= 3);
 }
 
-console.log('\n21. VER 1.3: НАВИГАЦИЯ, ПОРТРЕТЫ, ПРАВОВАЯ ПРОЗРАЧНОСТЬ');
+console.log('\n21. VER 1.4: НАВИГАЦИЯ, ПОРТРЕТЫ, ПРАВОВАЯ ПРОЗРАЧНОСТЬ');
 {
   const avatarDir = path.join(root, 'assets', 'avatars');
   const avatarFiles = fs.readdirSync(avatarDir).filter(f => /\.jpg$/i.test(f)).sort();
@@ -742,6 +870,8 @@ console.log('\n21. VER 1.3: НАВИГАЦИЯ, ПОРТРЕТЫ, ПРАВОВА
   ok('есть женские и мужские вымышленные профили',
      avatarFiles.some(f => /marina|elena|olga/.test(f)) && avatarFiles.some(f => /artem|ildar|dmitry|denis/.test(f)));
   ok('все изображения локальные', $$('img').every(i => !/^https?:/.test(i.getAttribute('src') || '')));
+  ok('у всех исполнителей указана форма работы', $$('#masterList .mst .entity-pill').length === 8,
+     String($$('#masterList .mst .entity-pill').length));
 
   click($('[data-open="legal"]')); await sleep(60);
   ok('правовой центр открывается', $('#ovlLegal').classList.contains('on'));
