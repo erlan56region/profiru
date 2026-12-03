@@ -131,7 +131,7 @@ const ok = (name, cond, extra = '') => {
   // Окно обновления может открыться по таймеру во время длинной группы фильтров.
   // В браузере оно перекрывает меню; для изолированной проверки закрываем его.
   if ($('#ovlVer').classList.contains('on')) { click($('#ovlVer [data-close]')); await sleep(320); }
-  window.localStorage.setItem('zp-ver', JSON.stringify('1.5'));
+  window.localStorage.setItem('zp-ver', JSON.stringify('1.6'));
   click($('#burger')); await sleep(60);
   ok('бургер открывает меню', $('#ovlMenu').classList.contains('on'));
   click($('#ovlMenu [data-close]')); await sleep(60);
@@ -604,11 +604,11 @@ const ok = (name, cond, extra = '') => {
   ok('спрайт не занимает места', /\.sprite\{position:absolute;width:0;height:0/.test(cssAll));
 }
 
-console.log('\n20. VER 1.5: МОБИЛЬНАЯ ВЕРСИЯ, ПРАВО, ДВА ЛОКАЛЬНЫХ КАБИНЕТА');
+console.log('\n20. VER 1.6: МОБИЛЬНАЯ ВЕРСИЯ, ПРАВО, ДВА ЛОКАЛЬНЫХ КАБИНЕТА');
 {
   // --- версия и список изменений
-  ok('в подвале указана версия 1.5', $('#fVer').textContent === 'ver 1.5', $('#fVer').textContent);
-  ok('версия 1.5 продублирована в метаданных приложения', $('meta[name="application-version"]').getAttribute('content') === '1.5');
+  ok('в подвале указана версия 1.6', $('#fVer').textContent === 'ver 1.6', $('#fVer').textContent);
+  ok('версия 1.6 продублирована в метаданных приложения', $('meta[name="application-version"]').getAttribute('content') === '1.6');
   ok('список изменений отрисован', $$('#clList .cl li').length >= 6,
      String($$('#clList .cl li').length));
   ok('в списке есть заголовок ver 1.2', /ver 1\.2/.test($('#clList').textContent));
@@ -641,7 +641,7 @@ console.log('\n20. VER 1.5: МОБИЛЬНАЯ ВЕРСИЯ, ПРАВО, ДВА 
   click($('#cAll')); await sleep(60);
   ok('после принятия баннер скрыт', !$('#cbar').classList.contains('on'));
   ok('ознакомление записано с датой и версией',
-     JSON.parse(window.localStorage.getItem('zp-consent')).ver === '1.5' &&
+     JSON.parse(window.localStorage.getItem('zp-consent')).ver === '1.6' &&
      !!JSON.parse(window.localStorage.getItem('zp-consent')).at);
 
   // --- юридические документы
@@ -780,11 +780,32 @@ console.log('\n20. VER 1.5: МОБИЛЬНАЯ ВЕРСИЯ, ПРАВО, ДВА 
   $('#paymentConfirm').checked = true;
   $('#paymentForm').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
   await sleep(420);
+  let pendingOrder = (JSON.parse(window.localStorage.getItem('zp-my-orders')) || []).find(o => o.id === fundedOrder.id);
+  let settlements = JSON.parse(window.localStorage.getItem('zp-settlements')) || [];
+  finance = JSON.parse(window.localStorage.getItem('zp-finance'));
+  ok('подтверждение заказчика хранится отдельно и ещё не списывает резерв',
+     pendingOrder && pendingOrder.paymentStatus === 'none' && finance.customerReserved === reserveBeforeNew + 5000 &&
+     settlements.some(s => s.orderId === String(fundedOrder.id) && s.customer.confirmed && !s.master.confirmed),
+     JSON.stringify({ pendingOrder, settlements, finance }));
+  click($('#cabRoleSwitch [data-cab-role="master"]')); await sleep(80);
+  click($('[data-cab-tab="finance"]')); await sleep(60);
+  const customerSettlementCard = $$('.settlement-card').find(c => /Автоматически зарезервированный заказ/.test(c.textContent));
+  ok('исполнитель видит ожидающую сверку заказчика в своём кабинете',
+     !!customerSettlementCard && /Ждём исполнителя/.test(customerSettlementCard.textContent));
+  click(customerSettlementCard.querySelector('[data-settlement-open]')); await sleep(60);
+  ok('в форме показаны независимые состояния двух сторон',
+     $$('#paymentParties .payment-party').length === 2 && /Подтверждено/.test($('#paymentParties').textContent) && /Ожидается/.test($('#paymentParties').textContent));
+  $('#paymentConfirm').checked = true;
+  $('#paymentForm').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
+  await sleep(420);
   const paidOrder = (JSON.parse(window.localStorage.getItem('zp-my-orders')) || []).find(o => o.id === fundedOrder.id);
   finance = JSON.parse(window.localStorage.getItem('zp-finance'));
-  ok('оплата из баланса погашает резерв и завершает заявку',
-     paidOrder && paidOrder.paymentStatus === 'paid' && paidOrder.status === 'done' && finance.customerReserved === reserveBeforeNew,
-     JSON.stringify({ paidOrder, finance }));
+  settlements = JSON.parse(window.localStorage.getItem('zp-settlements')) || [];
+  ok('только совпадение двух подтверждений погашает резерв и завершает заявку',
+     paidOrder && paidOrder.paymentStatus === 'paid' && paidOrder.status === 'done' && finance.customerReserved === reserveBeforeNew &&
+     settlements.some(s => s.orderId === String(fundedOrder.id) && s.finalizedAt),
+     JSON.stringify({ paidOrder, finance, settlements }));
+  click($('#cabRoleSwitch [data-cab-role="customer"]')); await sleep(80);
   click($('[data-cab-tab="analytics"]')); await sleep(60);
   ok('статистика заказчика показывает оборот, средний бюджет и критерии',
      /оборот бюджетов/i.test($('#cabBody').textContent) && /средний бюджет/i.test($('#cabBody').textContent) && /категориям/i.test($('#cabBody').textContent));
@@ -804,24 +825,79 @@ console.log('\n20. VER 1.5: МОБИЛЬНАЯ ВЕРСИЯ, ПРАВО, ДВА 
   const acceptJob = $('[data-cab-job-accept]');
   ok('из отклика можно добавить заказ в работу', !!acceptJob);
   click(acceptJob); await sleep(60);
-  ok('заказ появился в работе исполнителя',
-     (JSON.parse(window.localStorage.getItem('zp-master-jobs')) || []).length === 1 && $$('#cabBody .app-card').length === 1);
+  let jobsNow = JSON.parse(window.localStorage.getItem('zp-master-jobs')) || [];
+  ok('заказ появился в работе исполнителя', jobsNow.length === 1 && $$('#cabBody .app-card').length === 1);
+
+  // Изолируем исполнительскую часть от зачисления по предыдущей проверке заказчика.
+  finance = JSON.parse(window.localStorage.getItem('zp-finance'));
+  Object.assign(finance, { masterBalance:0, masterDebt:0, masterEarned:0, masterCash:0, masterCashOffset:0, masterCommission:0, masterWithdrawn:0 });
+  window.localStorage.setItem('zp-finance', JSON.stringify(finance));
+  const acceptedJob = jobsNow[0];
   const payJob = $('[data-cab-pay-master]');
   click(payJob); await sleep(60);
   ok('у исполнителя открывается форма фиксации оплаты', $('#ovlPayment').classList.contains('on'));
-  ok('форма объясняет двухстороннюю фиксацию и спор при несовпадении',
-     /Заказчик указывает/.test($('#ovlPayment').textContent) && /Исполнитель подтверждает/.test($('#ovlPayment').textContent) && /спор/.test($('#ovlPayment').textContent));
+  ok('форма объясняет независимые подтверждения и спор при несовпадении',
+     /Заказчик отдельно подтверждает/.test($('#ovlPayment').textContent) && /Исполнитель подтверждает отдельно/.test($('#ovlPayment').textContent) &&
+     /Расхождение блокирует вывод/.test($('#ovlPayment').textContent) && /как исполнитель/.test($('#paymentConfirmText').textContent));
   change($('#paymentMethod'), 'cash');
   $('#paymentConfirm').checked = true;
   $('#paymentForm').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
   await sleep(420);
   finance = JSON.parse(window.localStorage.getItem('zp-finance'));
-  ok('наличная оплата входит в оборот исполнителя и журнал',
-     finance.masterEarned > 0 && finance.masterCash > 0 && finance.transactions.some(t => t.kind === 'cash'),
+  settlements = JSON.parse(window.localStorage.getItem('zp-settlements')) || [];
+  const cashPending = settlements.find(s => s.orderId === String(acceptedJob.orderId) && !s.finalizedAt);
+  ok('подтверждение исполнителя не начисляет доход до ответа заказчика',
+     cashPending && cashPending.master.confirmed && !cashPending.customer.confirmed && finance.masterEarned === 0 && finance.masterDebt === 0,
+     JSON.stringify({ cashPending, finance }));
+  type($('#masterWithdrawAmount'), '100'); click($('[data-finance-withdraw]')); await sleep(40);
+  ok('ожидающее подтверждение блокирует учебный вывод', /завершите двухстороннюю сверку/i.test($('#toast').textContent), $('#toast').textContent);
+
+  // Заказчик намеренно указывает другую сумму: расчёт не проводится, появляется спор.
+  click($('#cabRoleSwitch [data-cab-role="customer"]')); await sleep(80);
+  click($('[data-cab-tab="finance"]')); await sleep(60);
+  let cashSettlementCard = $$('.settlement-card').find(c => c.textContent.includes(acceptedJob.title));
+  ok('заказчик видит подтверждение исполнителя в очереди сверки', !!cashSettlementCard && /Ждём заказчика/.test(cashSettlementCard.textContent));
+  click(cashSettlementCard.querySelector('[data-settlement-open]')); await sleep(60);
+  type($('#paymentAmount'), String(Math.max(100, acceptedJob.price - 100)));
+  change($('#paymentMethod'), 'cash'); $('#paymentConfirm').checked = true;
+  $('#paymentForm').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
+  await sleep(420);
+  finance = JSON.parse(window.localStorage.getItem('zp-finance'));
+  settlements = JSON.parse(window.localStorage.getItem('zp-settlements')) || [];
+  let disputed = settlements.find(s => s.id === cashPending.id);
+  ok('несовпадение суммы создаёт спор без движения баланса',
+     disputed && disputed.status === 'dispute' && /Расхождение/.test(disputed.reason) && finance.masterEarned === 0 && finance.masterDebt === 0,
+     JSON.stringify({ disputed, finance }));
+
+  // Заказчик исправляет только свою запись; совпадение завершает расчёт один раз.
+  cashSettlementCard = $$('.settlement-card').find(c => c.textContent.includes(acceptedJob.title));
+  click(cashSettlementCard.querySelector('[data-settlement-open]')); await sleep(60);
+  type($('#paymentAmount'), String(acceptedJob.price));
+  change($('#paymentMethod'), 'cash'); $('#paymentConfirm').checked = true;
+  $('#paymentForm').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
+  await sleep(420);
+  finance = JSON.parse(window.localStorage.getItem('zp-finance'));
+  settlements = JSON.parse(window.localStorage.getItem('zp-settlements')) || [];
+  disputed = settlements.find(s => s.id === cashPending.id);
+  ok('совпавшая наличная оплата входит в оборот и завершается один раз',
+     disputed && disputed.finalizedAt && finance.masterEarned === acceptedJob.price && finance.masterCash === acceptedJob.price &&
+     finance.transactions.some(t => t.kind === 'cash'), JSON.stringify({ disputed, finance }));
+  ok('при нулевом балансе вся наличная сумма становится задолженностью по зачёту',
+     finance.masterBalance === 0 && finance.masterDebt === acceptedJob.price && finance.masterCashOffset === acceptedJob.price,
      JSON.stringify(finance));
 
-  // переход через бесплатный порог: 9 500 + 2 000, комиссия только с превышения 1 500 ₽
-  finance.masterEarned = 9500; finance.masterBalance = 0; finance.masterDebt = 0; finance.masterCommission = 0;
+  click($('#cabRoleSwitch [data-cab-role="master"]')); await sleep(80);
+  click($('[data-cab-tab="finance"]')); await sleep(60);
+  type($('#masterWithdrawAmount'), '100'); click($('[data-finance-withdraw]')); await sleep(40);
+  ok('задолженность по наличному зачёту блокирует учебный вывод', /Сначала погасите/.test($('#toast').textContent), $('#toast').textContent);
+  type($('#masterTopupAmount'), String(acceptedJob.price)); click($('[data-finance-master-topup]')); await sleep(60);
+  finance = JSON.parse(window.localStorage.getItem('zp-finance'));
+  ok('пополнение исполнителя сначала полностью гасит наличный зачёт',
+     finance.masterDebt === 0 && finance.masterBalance === 0, JSON.stringify(finance));
+
+  // Переход через бесплатный порог: 9 500 + 2 000, комиссия 450 ₽; баланса 2 450 ₽ хватает на principal + fee.
+  finance.masterEarned = 9500; finance.masterBalance = 2450; finance.masterDebt = 0; finance.masterCommission = 0;
+  const cashOffsetBeforeThreshold = finance.masterCashOffset;
   window.localStorage.setItem('zp-finance', JSON.stringify(finance));
   const jobsForThreshold = JSON.parse(window.localStorage.getItem('zp-master-jobs')) || [];
   jobsForThreshold.push({ id:'job-threshold', orderId:'threshold', title:'Заказ для проверки порога', city:'Казань', cat:'remont',
@@ -832,17 +908,24 @@ console.log('\n20. VER 1.5: МОБИЛЬНАЯ ВЕРСИЯ, ПРАВО, ДВА 
   change($('#paymentMethod'), 'cash'); $('#paymentConfirm').checked = true;
   $('#paymentForm').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
   await sleep(420);
+  type($('#masterWithdrawAmount'), '100'); click($('[data-finance-withdraw]')); await sleep(40);
+  ok('новая несверенная операция снова блокирует вывод', /завершите двухстороннюю сверку/i.test($('#toast').textContent));
+  click($('#cabRoleSwitch [data-cab-role="customer"]')); await sleep(80);
+  click($('[data-cab-tab="finance"]')); await sleep(60);
+  const thresholdCard = $$('.settlement-card').find(c => /Заказ для проверки порога/.test(c.textContent));
+  click(thresholdCard.querySelector('[data-settlement-open]')); await sleep(60);
+  change($('#paymentMethod'), 'cash'); $('#paymentConfirm').checked = true;
+  $('#paymentForm').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
+  await sleep(420);
   finance = JSON.parse(window.localStorage.getItem('zp-finance'));
   ok('после порога комиссия равна 30% только от превышения',
-     finance.masterEarned === 11500 && finance.masterCommission === 450 && finance.masterDebt === 450,
+     finance.masterEarned === 11500 && finance.masterCommission === 450,
      JSON.stringify(finance));
+  ok('при достаточном балансе списываются наличный principal и комиссия без долга',
+     finance.masterBalance === 0 && finance.masterDebt === 0 && finance.masterCashOffset === cashOffsetBeforeThreshold + 2000,
+     JSON.stringify(finance));
+  click($('#cabRoleSwitch [data-cab-role="master"]')); await sleep(80);
   click($('[data-cab-tab="finance"]')); await sleep(60);
-  type($('#masterWithdrawAmount'), '100'); click($('[data-finance-withdraw]')); await sleep(40);
-  ok('при задолженности учебный вывод заблокирован', /Сначала погасите/.test($('#toast').textContent));
-  type($('#masterTopupAmount'), '450'); click($('[data-finance-master-topup]')); await sleep(60);
-  finance = JSON.parse(window.localStorage.getItem('zp-finance'));
-  ok('пополнение исполнителя сначала полностью гасит комиссию с наличных',
-     finance.masterDebt === 0 && finance.masterBalance === 0, JSON.stringify(finance));
   ok('тариф показывает бесплатные отклики, порог 10 000 ₽ и 30%',
      /0 ₽/.test($('#cabBody').textContent) && /10 000 ₽/.test(norm($('#cabBody').textContent)) && /30%/.test($('#cabBody').textContent));
   ok('формула комиссии применяется только к превышению порога',
@@ -861,7 +944,7 @@ console.log('\n20. VER 1.5: МОБИЛЬНАЯ ВЕРСИЯ, ПРАВО, ДВА 
   ok('выход не удаляет заявки пользователя', (JSON.parse(window.localStorage.getItem('zp-my-orders')) || []).length >= 3);
 }
 
-console.log('\n21. VER 1.5: НАВИГАЦИЯ, ПОРТРЕТЫ, ПРАВОВАЯ ПРОЗРАЧНОСТЬ');
+console.log('\n21. VER 1.6: НАВИГАЦИЯ, ПОРТРЕТЫ, ПРАВОВАЯ ПРОЗРАЧНОСТЬ');
 {
   const avatarDir = path.join(root, 'assets', 'avatars');
   const avatarFiles = fs.readdirSync(avatarDir).filter(f => /\.jpg$/i.test(f)).sort();
@@ -905,6 +988,7 @@ console.log('\n21. VER 1.5: НАВИГАЦИЯ, ПОРТРЕТЫ, ПРАВОВА
   // Проверяем восстановление локальных заявок в новом экземпляре страницы.
   const savedOrders = window.localStorage.getItem('zp-my-orders');
   const savedReplies = window.localStorage.getItem('zp-my-replies');
+  const savedSettlements = window.localStorage.getItem('zp-settlements');
   const vc4 = new VirtualConsole(); const errs4 = [];
   vc4.on('jsdomError', e => errs4.push(String(e.detail || e.message)));
   const dom4 = new JSDOM(html, {
@@ -912,10 +996,13 @@ console.log('\n21. VER 1.5: НАВИГАЦИЯ, ПОРТРЕТЫ, ПРАВОВА
     beforeParse(w) {
       w.localStorage.setItem('zp-my-orders', savedOrders);
       w.localStorage.setItem('zp-my-replies', savedReplies);
+      w.localStorage.setItem('zp-settlements', savedSettlements);
     }
   });
   ok('локальные заявки восстанавливаются после перезагрузки',
      [...dom4.window.document.querySelectorAll('#orderList .ord')].some(o => /Тестовый заказ|Повесить карниз/.test(o.textContent)));
+  ok('двухсторонние сверки сохраняются между перезагрузками',
+     (JSON.parse(dom4.window.localStorage.getItem('zp-settlements')) || []).some(s => !!s.finalizedAt));
   ok('перезагрузка локального состояния не вызывает ошибок', errs4.length === 0, errs4.join(' | '));
   dom4.window.close();
 }
